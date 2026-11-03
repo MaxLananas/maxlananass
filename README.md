@@ -6,7 +6,7 @@ Portfolio statique, sans framework ni dépendance JavaScript côté visiteur. Le
 
 Les originaux restent dans la release [`Asset-Portfolio / images-v1`](https://github.com/MaxLananas/Asset-Portfolio/releases/tag/images-v1). Aucun original n’est modifié, supprimé, déplacé ou ajouté au dépôt du site.
 
-## Architecture SEO et contenu
+## Architecture SEO et contenu;
 
 Le site comprend maintenant **102 pages statiques (99 indexables)** : 34 parcours déclinés à 100 % en anglais, français et espagnol — profil MaxLananas, étude de cas iProf, catalogue de projets, rubriques BuildTheEarth et développement, vingt fiches de projets et collections, un guide technique, une page 404 trilingue et une galerie paginée contenant les 101 screenshots. Le contenu essentiel est disponible sans JavaScript ; la galerie interactive reste en place.
 
