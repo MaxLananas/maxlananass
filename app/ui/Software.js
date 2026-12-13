@@ -32,7 +32,7 @@ export function renderSoftware(lang, params = {}) {
       </label>
       <p class="software-count mono" aria-live="polite"></p>
     </div>
-    <div class="software-grid" id="software-grid"></div>
+    <div class="software-grid" id="software-grid" data-no-nav></div>
     <footer class="software-foot">
       <p>${escapeHTML(copy.labTitle)}</p>
       <p>${escapeHTML(copy.refsTitle)}</p>

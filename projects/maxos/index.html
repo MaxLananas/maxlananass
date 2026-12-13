@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-base="/">
+<html lang="fr" data-base="/">
 
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>MaxOS — bare-metal x86 experiment</title>
-  <meta name="description" content="MaxOS is MaxLananas’s experimental bare-metal x86 project: a small boot path and kernel environment with VGA text output, documented for QEMU experimentation.">
+  <title>MaxOS — expérimentation x86 bare-metal</title>
+  <meta name="description" content="MaxOS est le projet expérimental bare-metal x86 de MaxLananas : petit chemin de boot et environnement de noyau avec sortie VGA, documenté pour QEMU.">
   <meta name="robots" content="index, follow, max-image-preview:large, max-video-preview:-1">
   <link rel="canonical" href="https://maxlananas.is-a.dev/project/maxos/">
   <meta name="author" content="MaxLananas">
@@ -13,9 +13,9 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://maxlananas.is-a.dev/project/maxos/">
   <meta property="og:site_name" content="MaxLananas">
-  <meta property="og:title" content="MaxOS — bare-metal x86 experiment">
-  <meta property="og:description" content="MaxOS is MaxLananas’s experimental bare-metal x86 project: a small boot path and kernel environment with VGA text output, documented for QEMU experimentation.">
-  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="MaxOS — expérimentation x86 bare-metal">
+  <meta property="og:description" content="MaxOS est le projet expérimental bare-metal x86 de MaxLananas : petit chemin de boot et environnement de noyau avec sortie VGA, documenté pour QEMU.">
+  <meta property="og:locale" content="fr_FR">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="fr_FR">
   <meta property="og:locale:alternate" content="es_ES">
@@ -25,10 +25,10 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="MaxLananas — Minecraft builds and developer projects">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="MaxOS — bare-metal x86 experiment">
-  <meta name="twitter:description" content="MaxOS is MaxLananas’s experimental bare-metal x86 project: a small boot path and kernel environment with VGA text output, documented for QEMU experimentation.">
+  <meta name="twitter:title" content="MaxOS — expérimentation x86 bare-metal">
+  <meta name="twitter:description" content="MaxOS est le projet expérimental bare-metal x86 de MaxLananas : petit chemin de boot et environnement de noyau avec sortie VGA, documenté pour QEMU.">
   <meta name="twitter:image" content="https://maxlananas.is-a.dev/assets/social/portfolio.png">
-  <link rel="alternate" hreflang="en" href="https://maxlananas.is-a.dev/project/maxos/"><link rel="alternate" hreflang="fr" href="https://maxlananas.is-a.dev/fr/project/maxos/"><link rel="alternate" hreflang="es" href="https://maxlananas.is-a.dev/es/project/maxos/">
+  <link rel="alternate" hreflang="fr" href="https://maxlananas.is-a.dev/project/maxos/">
   <link rel="alternate" hreflang="x-default" href="https://maxlananas.is-a.dev/">
   <meta name="google-site-verification" content="l9cboevgfOesdqe5S5lO7BqU_MB6XB1UIwmlr8EDCr0">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -38,7 +38,7 @@
   <link rel="preload" href="/assets/fonts/archivo-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://maxlananas.is-a.dev/project/maxos/#webpage","url":"https://maxlananas.is-a.dev/project/maxos/","name":"MaxOS","description":"An AI-assisted bare-metal x86 experiment exploring the boot path, kernel code and VGA text output.","inLanguage":"en","about":{"@id":"https://maxlananas.is-a.dev/#person"}},{"@type":"BreadcrumbList","@id":"https://maxlananas.is-a.dev/project/maxos/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"MaxLananas","item":"https://maxlananas.is-a.dev/"},{"@type":"ListItem","position":2,"name":"Software","item":"https://maxlananas.is-a.dev/software/"},{"@type":"ListItem","position":3,"name":"MaxOS","item":"https://maxlananas.is-a.dev/project/maxos/"}]},{"@type":"DeveloperApplication","@id":"https://maxlananas.is-a.dev/project/maxos/#project","name":"MaxOS","url":"https://maxlananas.is-a.dev/project/maxos/","applicationCategory":"AI-assisted operating-system experiment","creator":{"@id":"https://maxlananas.is-a.dev/#person"},"mainEntityOfPage":{"@id":"https://maxlananas.is-a.dev/project/maxos/#webpage"},"featureList":["Assembly boot code and C/Assembly kernel components.","An image and documented QEMU workflow for an emulated environment.","VGA text output as a small, observable milestone.","Python-based development tooling alongside the low-level sources."]},{"@type":"Person","@id":"https://maxlananas.is-a.dev/#person","name":"MaxLananas","url":"https://maxlananas.is-a.dev/","description":"Minecraft builder and developer of client mods, server plugins, building tools and software interfaces.","sameAs":["https://github.com/MaxLananas","https://www.instagram.com/maxlananas.builds/","https://modrinth.com/user/maxlananass"]},{"@type":"WebSite","@id":"https://maxlananas.is-a.dev/#website","url":"https://maxlananas.is-a.dev/","name":"MaxLananas","inLanguage":["en","fr","es"]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://maxlananas.is-a.dev/project/maxos/#webpage","url":"https://maxlananas.is-a.dev/project/maxos/","name":"MaxOS","description":"Un projet bare-metal x86 expérimental : petit chemin de boot et environnement de noyau avec sortie VGA.","inLanguage":"fr","about":{"@id":"https://maxlananas.is-a.dev/#person"}},{"@type":"BreadcrumbList","@id":"https://maxlananas.is-a.dev/project/maxos/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"MaxLananas","item":"https://maxlananas.is-a.dev/"},{"@type":"ListItem","position":2,"name":"Développement","item":"https://maxlananas.is-a.dev/software/"},{"@type":"ListItem","position":3,"name":"MaxOS","item":"https://maxlananas.is-a.dev/project/maxos/"}]},{"@type":"DeveloperApplication","@id":"https://maxlananas.is-a.dev/project/maxos/#project","name":"MaxOS","url":"https://maxlananas.is-a.dev/project/maxos/","applicationCategory":"Expérimentation de système d’exploitation assistée par IA","creator":{"@id":"https://maxlananas.is-a.dev/#person"},"mainEntityOfPage":{"@id":"https://maxlananas.is-a.dev/project/maxos/#webpage"},"featureList":["Code de boot en Assembly et composants de noyau en C/Assembly.","Une image et un workflow QEMU documentés pour un environnement émulé.","Une sortie texte VGA comme jalon petit et observable.","Outillage de développement en Python aux côtés des sources bas niveau."]},{"@type":"Person","@id":"https://maxlananas.is-a.dev/#person","name":"MaxLananas","url":"https://maxlananas.is-a.dev/","description":"Minecraft builder and developer of client mods, server plugins, building tools and software interfaces.","sameAs":["https://github.com/MaxLananas","https://www.instagram.com/maxlananas.builds/","https://modrinth.com/user/maxlananass"]},{"@type":"WebSite","@id":"https://maxlananas.is-a.dev/#website","url":"https://maxlananas.is-a.dev/","name":"MaxLananas","inLanguage":["en","fr","es"]}]}</script>
   </head>
 <body>
 
@@ -59,23 +59,10 @@
     <a href="/contact/" data-route><span class="nav-num">05</span>Contact</a>
   </nav>
   <div class="header-right">
-    <div class="lang-switch" role="group" aria-label="Language">
-      <a href="/" data-lang="en" class="is-active" lang="en">EN</a><a href="/fr/" data-lang="fr" lang="fr">FR</a><a href="/es/" data-lang="es" lang="es">ES</a>
-    </div>
-    <a class="header-cta" href="/contact/" data-route>Start a project</a>
-    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    <a class="header-cta" href="/contact/" data-route>Lancer un projet</a>
+    <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
   </div>
 </header>
-<aside class="folio" aria-label="Portfolio sections">
-  <ol id="folio-list">
-    <li data-station="home"><a href="/"><span>01</span><em>Introduction</em></a></li>
-    <li data-station="architecture"><a href="/architecture/"><span>02</span><em>Architecture</em></a></li>
-    <li data-station="software"><a href="/software/"><span>03</span><em>Software</em></a></li>
-    <li data-station="editorial"><a href="/article/toulouse-pont-neuf-minecraft/"><span>04</span><em>Editorial</em></a></li>
-    <li data-station="about"><a href="/about/"><span>05</span><em>About</em></a></li>
-    <li data-station="contact"><a href="/contact/"><span>06</span><em>Contact</em></a></li>
-  </ol>
-</aside>
 <div id="modal-root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cursor" aria-hidden="true"><span></span></div>

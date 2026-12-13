@@ -10,7 +10,7 @@ function mount() {
   globalThis.document = window.document;
   globalThis.location = window.location;
   globalThis.history = window.history;
-  const section = renderGallery("en", { page: 1 });
+  const section = renderGallery("fr", { page: 1 });
   document.querySelector("#root").appendChild(section);
   return { section, window };
 }

@@ -172,7 +172,7 @@ export function languageLabel(lang) {
 }
 
 export function localizedPath(lang, path) {
-  if (lang === "en") return path;
+  if (lang === "fr") return path;
   return `/${lang}${path === "/" ? "/" : path}`;
 }
 
@@ -181,5 +181,6 @@ export function stripLanguage(path) {
 }
 
 export function languageFromPath(path) {
-  return /^\/fr(?=\/)/.test(path) ? "fr" : /^\/es(?=\/)/.test(path) ? "es" : "en";
+  if (/^\/es(?=\/)/.test(path)) return "es";
+  return "fr";
 }

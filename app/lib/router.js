@@ -74,7 +74,7 @@ export function parseRoute(input) {
   return { lang, path, route, params, query };
 }
 
-export function routePath(route, params = {}, lang = "en") {
+export function routePath(route, params = {}, lang = "fr") {
   const path = (() => {
     switch (route) {
       case "home": return ROUTES.home;

@@ -15,7 +15,7 @@ const root = resolve(import.meta.dirname, "..");
 export async function buildApp({ outDir = root, base = "/" } = {}) {
   const out = resolve(outDir);
 const BASE = SITE.url.replace(/\/+$/, "");
-const LANG_PATHS = { en: "", fr: "/fr", es: "/es" };
+const LANG_PATHS = { fr: "" };
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[character]));
@@ -95,23 +95,10 @@ const CHROME = `
     <a href="/contact/" data-route><span class="nav-num">05</span>Contact</a>
   </nav>
   <div class="header-right">
-    <div class="lang-switch" role="group" aria-label="Language">
-      <a href="/" data-lang="en" class="is-active" lang="en">EN</a><a href="/fr/" data-lang="fr" lang="fr">FR</a><a href="/es/" data-lang="es" lang="es">ES</a>
-    </div>
-    <a class="header-cta" href="/contact/" data-route>Start a project</a>
-    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    <a class="header-cta" href="/contact/" data-route>Lancer un projet</a>
+    <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false"><span></span><span></span></button>
   </div>
 </header>
-<aside class="folio" aria-label="Portfolio sections">
-  <ol id="folio-list">
-    <li data-station="home"><a href="/"><span>01</span><em>Introduction</em></a></li>
-    <li data-station="architecture"><a href="/architecture/"><span>02</span><em>Architecture</em></a></li>
-    <li data-station="software"><a href="/software/"><span>03</span><em>Software</em></a></li>
-    <li data-station="editorial"><a href="/article/toulouse-pont-neuf-minecraft/"><span>04</span><em>Editorial</em></a></li>
-    <li data-station="about"><a href="/about/"><span>05</span><em>About</em></a></li>
-    <li data-station="contact"><a href="/contact/"><span>06</span><em>Contact</em></a></li>
-  </ol>
-</aside>
 <div id="modal-root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cursor" aria-hidden="true"><span></span></div>
@@ -120,11 +107,8 @@ const CHROME = `
   <div class="footer-row"><span class="section-label" id="section-label">Introduction</span><span class="footer-meta mono" id="footer-meta">101 captures · 20 projects · 3 languages</span><span class="footer-hint mono">Wheel / drag / ← →</span></div>
 </footer>`;
 
-function chromeFor(base, lang = "en") {
-  const prefix = lang === "en" ? "" : `/${lang}`;
+function chromeFor(base) {
   return CHROME
-    .replace(/href="(\/(?:architecture|software|article|about|contact)\/)"/g, (match, path) => `href="${prefix}${path}"`)
-    .replace(/href="\/" data-route/g, (match) => `href="${prefix}/" data-route`)
     .replace(/href="(\/[^"]*)"/g, (match, path) => `href="${base.replace(/\/+$/, "")}${path}"`)
     .replaceAll("/assets/", `${base}assets/`)
     .replaceAll("/app.js", `${base}app.js`)
@@ -140,7 +124,7 @@ function shell({ path, lang, title, description, canonical, alternates, summary,
 <html lang="${lang}" data-base="${base}">
 ${head({ title, description, canonical, lang, alternates, json })}
 <body>
-${chromeFor(base, lang)}
+${chromeFor(base)}
 <main id="main" tabindex="-1"></main>
 ${noscript("/404/", SITE.description)}
 <script type="module" src="${base}app.js"></script>
@@ -148,13 +132,8 @@ ${noscript("/404/", SITE.description)}
 </html>`;
 }
 
-function alternateRoutes(path, lang) {
-  const route = path === "/" ? "/" : path;
-  const others = ["en", "fr", "es"].filter((tag) => tag !== lang);
-  return [
-    { lang, href: `${BASE}${path}` },
-    ...others.map((tag) => ({ lang: tag, href: `${BASE}${localizedPath(tag, route)}` })),
-  ];
+function alternateRoutes(path) {
+  return [{ lang: "fr", href: `${BASE}${path}` }];
 }
 
 function projectNodes(project, lang, canonical) {
@@ -207,7 +186,7 @@ function projectRoute(project, lang) {
     title: meta?.title || `${text.name} — ${text.category} | MaxLananas`,
     description: meta?.description || text.summary,
     summary: `${text.name}. ${text.summary}`,
-    alternates: alternateRoutes(path, lang),
+    alternates: alternateRoutes(path),
     json: projectNodes(project, lang, `${BASE}${localized}`),
   };
 }
@@ -222,7 +201,7 @@ function articleRoute(lang) {
     title: article.title,
     description: article.description,
     summary: article.heading,
-    alternates: alternateRoutes(path, lang),
+    alternates: alternateRoutes(path),
   };
 }
 
@@ -235,7 +214,7 @@ function mainRoute(lang) {
     title: meta?.title || `${SITE.name} — Minecraft builder, developer & projects`,
     description: meta?.description || SITE.description,
     summary: meta?.heading || SITE.description,
-    alternates: alternateRoutes("/", lang),
+    alternates: alternateRoutes("/"),
   };
 }
 
@@ -248,48 +227,41 @@ function sectionRoute(lang, path, key) {
     title: meta?.title || `${SITE.name} — ${key}`,
     description: meta?.description || SITE.description,
     summary: meta?.heading || key,
-    alternates: alternateRoutes(path, lang),
+    alternates: alternateRoutes(path),
   };
 }
 
 const routes = [];
-for (const lang of ["en", "fr", "es"]) {
+for (const lang of ["fr"]) {
   routes.push({ ...mainRoute(lang), lang });
-  routes.push({ ...sectionRoute(lang, "/architecture/", "Build gallery"), lang });
-  routes.push({ ...sectionRoute(lang, "/software/", "Software projects"), lang });
+  routes.push({ ...sectionRoute(lang, "/architecture/", "Catalogue de builds"), lang });
+  routes.push({ ...sectionRoute(lang, "/software/", "Projets logiciels"), lang });
   routes.push({ ...articleRoute(lang), lang });
-  routes.push({ ...sectionRoute(lang, "/about/", "About"), lang });
+  routes.push({ ...sectionRoute(lang, "/about/", "À propos"), lang });
   routes.push({ ...sectionRoute(lang, "/contact/", "Contact"), lang });
   for (const project of PROJECTS) routes.push({ ...projectRoute(project, lang), lang });
 }
 
+for (const path of ["/", "/architecture/", "/software/", "/article/toulouse-pont-neuf-minecraft/", "/about/", "/contact/"]) {
+  const source = routes.find((route) => route.path === path && route.lang === "fr");
+  if (source) routes.push({ ...aliasRoute(`/fr${path}`, path, "fr", { title: source.title, description: source.description, json: source.json }), lang: "fr" });
+}
+
 const ALIASES = [
-  ["/builds/", "/architecture/", "en"],
-  ["/buildtheearth/", "/architecture/", "en"],
-  ["/development/", "/software/", "en"],
-  ["/projects/", "/software/", "en"],
-  ["/fr/builds/", "/fr/architecture/", "fr"],
-  ["/fr/buildtheearth/", "/fr/architecture/", "fr"],
-  ["/fr/developpement/", "/fr/software/", "fr"],
-  ["/fr/projets/", "/fr/software/", "fr"],
-  ["/fr/a-propos/", "/fr/about/", "fr"],
-  ["/fr/articles/pont-neuf-toulouse-minecraft/", "/fr/article/toulouse-pont-neuf-minecraft/", "fr"],
-  ["/es/galeria/", "/es/architecture/", "es"],
-  ["/es/desarrollo/", "/es/software/", "es"],
-  ["/es/proyectos/", "/es/software/", "es"],
-  ["/es/sobre/", "/es/about/", "es"],
-  ["/es/articulos/pont-neuf-toulouse-minecraft/", "/es/article/toulouse-pont-neuf-minecraft/", "es"],
-  ["/search/", "/architecture/", "en"],
-  ["/fr/search/", "/fr/architecture/", "fr"],
-  ["/es/search/", "/es/architecture/", "es"],
-  ["/fr/development/", "/fr/software/", "fr"],
-  ["/fr/projects/", "/fr/software/", "fr"],
-  ["/fr/builds/", "/fr/architecture/", "fr"],
-  ["/fr/buildtheearth/", "/fr/architecture/", "fr"],
-  ["/es/builds/", "/es/architecture/", "es"],
-  ["/es/buildtheearth/", "/es/architecture/", "es"],
-  ["/es/development/", "/es/software/", "es"],
-  ["/es/projects/", "/es/software/", "es"],
+  ["/builds/", "/architecture/", "fr"],
+  ["/buildtheearth/", "/architecture/", "fr"],
+  ["/development/", "/software/", "fr"],
+  ["/projects/", "/software/", "fr"],
+  ["/search/", "/architecture/", "fr"],
+  ["/fr/builds/", "/architecture/", "fr"],
+  ["/fr/buildtheearth/", "/architecture/", "fr"],
+  ["/fr/developpement/", "/software/", "fr"],
+  ["/fr/projets/", "/software/", "fr"],
+  ["/fr/development/", "/software/", "fr"],
+  ["/fr/projects/", "/software/", "fr"],
+  ["/fr/a-propos/", "/about/", "fr"],
+  ["/fr/articles/pont-neuf-toulouse-minecraft/", "/articles/toulouse-pont-neuf-minecraft/", "fr"],
+  ["/fr/search/", "/architecture/", "fr"],
 ];
 
 function aliasRoute(alias, canonical, lang, extra = {}) {
@@ -300,7 +272,7 @@ function aliasRoute(alias, canonical, lang, extra = {}) {
     title: meta?.title || `${SITE.name} — ${canonical}`,
     description: meta?.description || SITE.description,
     summary: meta?.heading || SITE.description,
-    alternates: alternateRoutes(canonical, lang),
+    alternates: alternateRoutes(canonical),
     alias: true,
     ...extra,
   };
@@ -310,17 +282,14 @@ for (const [alias, canonical, lang] of ALIASES) {
   routes.push({ ...aliasRoute(alias, canonical, lang), lang });
 }
 
-for (const lang of ["en", "fr", "es"]) {
-  const aliasRoot = lang === "en" ? "/projects" : lang === "fr" ? "/fr/projets" : "/es/proyectos";
+for (const lang of ["fr"]) {
+  const aliasRoot = "/fr/projets";
   for (const project of PROJECTS) {
     const canonical = `/project/${project.slug}/`;
     const localized = localizedPath(lang, canonical);
-    const aliases = new Set([`${aliasRoot}/${project.slug}/`, pathFor(lang, canonical)]);
-    if (lang === "fr") aliases.add(`/fr/projects/${project.slug}/`);
-    if (lang === "es") aliases.add(`/es/projects/${project.slug}/`);
-    if (project.slug === "iprof-redesign" && lang === "fr") aliases.add("/fr/projets/refonte-iprof/");
-    if (project.slug === "iprof-redesign" && lang === "es") aliases.add("/es/proyectos/rediseno-iprof/");
-    const meta = META[lang]?.[`/projects/${project.slug}/`] || META.en?.[`/projects/${project.slug}/`];
+    const aliases = new Set([`${aliasRoot}/${project.slug}/`, `/projects/${project.slug}/`]);
+    if (project.slug === "iprof-redesign") aliases.add("/fr/projets/refonte-iprof/");
+    const meta = META[lang]?.[`/projects/${project.slug}/`] || META.fr?.[`/projects/${project.slug}/`];
     for (const alias of aliases) {
       if (alias !== localized) {
         routes.push({ ...aliasRoute(alias, localized, lang, { title: meta?.title, description: meta?.description, json: projectNodes(project, lang, `${BASE}${localized}`) }), lang });
@@ -328,9 +297,18 @@ for (const lang of ["en", "fr", "es"]) {
     }
   }
   for (let page = 2; page <= Math.ceil(FILES.length / 16); page += 1) {
-    const alias = lang === "en" ? `/builds/page/${page}/` : `/${lang}/builds/page/${page}/`;
-    const canonical = `${localizedPath(lang, "/architecture/")}?page=${page}`;
-    routes.push({ ...aliasRoute(alias, canonical, lang), lang, query: `page=${page}` });
+    const path = `/builds/page/${page}/`;
+    const meta = META[lang]?.[path];
+    routes.push({
+      path,
+      canonical: `${BASE}${path}`,
+      title: meta?.title || `${SITE.name} — Captures ${page}`,
+      description: meta?.description || `Captures ${page} sur ${Math.ceil(FILES.length / 16)} du catalogue de builds Minecraft.`,
+      summary: `Captures ${page}`,
+      alternates: alternateRoutes(path),
+      lang,
+      query: `page=${page}`,
+    });
   }
 }
 
@@ -359,10 +337,10 @@ const shellPromises = routes.map(async (route) => {
 await Promise.all(shellPromises);
 
 const notFoundHtml = `<!doctype html>
-<html lang="en">
-${head({ title: "404 — Page not found | MaxLananas", description: "The page you requested does not exist in this build.", canonical: `${BASE}404.html`, lang: "en", alternates: [{ lang: "en", href: `${BASE}404.html` }, { lang: "fr", href: `${BASE}fr/404.html` }, { lang: "es", href: `${BASE}es/404.html` }] })}
+<html lang="fr">
+${head({ title: "404 — Page introuvable | MaxLananas", description: "La page demandée n'existe pas dans cette version du site.", canonical: `${BASE}404.html`, lang: "fr", alternates: [{ lang: "fr", href: `${BASE}404.html` }] })}
 <body>
-${chromeFor(base, "en")}
+${chromeFor(base)}
 <main id="main" tabindex="-1"></main>
 ${noscript("/404/", SITE.description)}
 <script type="module" src="${base}app.js"></script>

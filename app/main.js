@@ -20,7 +20,7 @@ const menuToggle = $(".menu-toggle");
 let scene = null;
 let nav = null;
 let host = null;
-let currentLang = "en";
+let currentLang = "fr";
 let bootToken = 0;
 
 const STATION_INDEX = new Map(STATIONS.map((station, index) => [station.id, index]));
@@ -40,10 +40,12 @@ function webglAvailable() {
 
 function updateChrome(stationId = "home") {
   const index = STATION_INDEX.get(stationId);
-  $$("#folio-list li", folioList).forEach((item) => {
-    const active = Number(item.dataset.station) === index || item.dataset.station === stationId;
-    item.classList.toggle("is-active", active);
-  });
+  if (folioList) {
+    $$("#folio-list li", folioList).forEach((item) => {
+      const active = Number(item.dataset.station) === index || item.dataset.station === stationId;
+      item.classList.toggle("is-active", active);
+    });
+  }
   const label = STATIONS[index]?.label || "Introduction";
   if (sectionLabel) sectionLabel.textContent = label;
   $$(".primary-nav a").forEach((link) => {

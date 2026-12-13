@@ -34,7 +34,7 @@ export function renderGallery(lang, params = {}) {
       </label>
       <p class="gallery-count mono" aria-live="polite"></p>
     </div>
-    <div class="gallery-grid" id="gallery-grid"></div>
+    <div class="gallery-grid" id="gallery-grid" data-no-nav></div>
     <footer class="gallery-foot">
       <div class="credits-note">
         <h2 class="mono">${escapeHTML(copy.creditsTitle)}</h2>

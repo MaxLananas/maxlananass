@@ -1,5 +1,5 @@
 import { el, richText } from "./dom.js";
-import { COPY, FILES, PROJECTS, LANGS, projectLeadImage, projectBySlug } from "../lib/content.js";
+import { COPY, FILES, PROJECTS, projectLeadImage, projectBySlug } from "../lib/content.js";
 
 const SPECIMEN = "colorflow";
 
@@ -39,11 +39,10 @@ export function renderHero(lang) {
     </div>
     <div class="home-foot">
       <div class="home-counts">
-        <span><strong>${FILES.length}</strong><span>${lang === "fr" ? "captures" : lang === "es" ? "capturas" : "captures"}</span></span>
-        <span><strong>${PROJECTS.length}</strong><span>${lang === "fr" ? "projets" : lang === "es" ? "proyectos" : "projects"}</span></span>
-        <span><strong>${LANGS.length}</strong><span>${lang === "fr" ? "langues" : lang === "es" ? "idiomas" : "languages"}</span></span>
+        <span><strong>${FILES.length}</strong><span>Captures</span></span>
+        <span><strong>${PROJECTS.length}</strong><span>Projets</span></span>
       </div>
-      <p class="scroll-hint"><span class="scroll-line" aria-hidden="true"></span>${lang === "fr" ? "Déplacer" : lang === "es" ? "Desplazar" : "Move"} / ${lang === "fr" ? "scroll" : lang === "es" ? "deslizar" : "scroll"}</p>
+      <p class="scroll-hint"><span class="scroll-line" aria-hidden="true"></span>Déplacer / parcourir</p>
     </div>
   `;
   return section;

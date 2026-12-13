@@ -107,7 +107,7 @@ test("every screenshot carries a unique, filled label in three languages", () =>
 });
 
 test("project shells expose Riptide as a WebApplication with a FAQ schema", async () => {
-  for (const [lang, path] of [["en", "project/riptide/index.html"], ["fr", "fr/project/riptide/index.html"], ["es", "es/project/riptide/index.html"]]) {
+  for (const [lang, path] of [["fr", "project/riptide/index.html"]]) {
     const html = await readFile(resolve(root, path), "utf8");
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])["@graph"];
     const canonical = `https://maxlananas.is-a.dev/${path.replace(/^\//, "").replace("index.html", "")}`;
