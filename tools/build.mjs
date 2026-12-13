@@ -7,6 +7,7 @@ import { build, transform } from "esbuild";
 import { prepareImages } from "./prepare-images.mjs";
 import { prepareStatic } from "./prepare-static.mjs";
 import { writeSeo, serviceWorkerRoutes } from "./seo-render.mjs";
+import { buildApp } from "./build-app.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const posix = (path) => path.split(sep).join("/");
@@ -57,6 +58,7 @@ export async function buildSite({ outDir = "dist", sourceDir, offline = false, i
   const pageInfo = outputEntries.find(([, output]) => output.entryPoint === "page.js")[1];
   const seo = await writeSeo({ outDir, manifest, base, optimized: true, styles, notFound, font, app: entry, pageScript: entryFor("page.js"), preloads,
     pagePreloads: pageInfo.imports.filter((item) => item.kind === "import-statement").map((item) => outputURL(item.path)) });
+  await buildApp({ outDir, base });
   const staticFiles = ["CNAME", "apple-touch-icon.png", "favicon.ico", "indexnow-key.txt"];
   for (const file of staticFiles) await copyFile(join(root, file), join(outDir, file));
   await mkdir(join(outDir, "assets/credits"), { recursive: true });
@@ -70,7 +72,7 @@ export async function buildSite({ outDir = "dist", sourceDir, offline = false, i
     await copyFile(join(root, file), join(outDir, file));
   }
   await writeFile(join(outDir, ".nojekyll"), "");
-  const assets = [...outputEntries.map(([file]) => outputURL(file)), ...creditFiles, "index.html", "404.html", "apple-touch-icon.png", "favicon.ico", "manifest.json", "assets/icons/favicon-96.png"].sort();
+  const assets = [...outputEntries.map(([file]) => outputURL(file)), ...creditFiles, "app.js", "styles.css", "index.html", "404.html", "sitemap.xml", "robots.txt", "apple-touch-icon.png", "favicon.ico", "manifest.json", "assets/icons/favicon-96.png"].sort();
   const versionHash = createHash("sha256");
   for (const asset of [...new Set([...assets, ...seo.files.keys()])].sort()) { versionHash.update(asset); versionHash.update(await readFile(join(outDir, asset))); }
   const version = versionHash.digest("hex").slice(0, 16);

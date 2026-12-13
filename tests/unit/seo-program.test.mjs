@@ -106,26 +106,29 @@ test("every screenshot carries a unique, filled label in three languages", () =>
   }
 });
 
-test("the published HTML exposes Riptide as a WebApplication with a visible FAQ", async () => {
-  for (const [lang, path] of [["en", "projects/riptide/index.html"], ["fr", "fr/projects/riptide/index.html"], ["es", "es/projects/riptide/index.html"]]) {
+test("project shells expose Riptide as a WebApplication with a FAQ schema", async () => {
+  for (const [lang, path] of [["en", "project/riptide/index.html"], ["fr", "fr/project/riptide/index.html"], ["es", "es/project/riptide/index.html"]]) {
     const html = await readFile(resolve(root, path), "utf8");
     const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1])["@graph"];
+    const canonical = `https://maxlananas.is-a.dev/${path.replace(/^\//, "").replace("index.html", "")}`;
     const app = graph.find((node) => node["@type"] === "WebApplication");
-    assert.equal(app["@id"], `https://maxlananas.is-a.dev/projects/riptide/#project`, lang);
+    assert.equal(app["@id"], `${canonical}#project`, lang);
     assert.equal(app.url, "https://allofmyblocks.onrender.com/");
     assert.equal(app.creator["@id"], "https://maxlananas.is-a.dev/#person");
-    assert.equal(app.mainEntityOfPage["@id"], `https://maxlananas.is-a.dev/${path.replace("index.html", "")}#webpage`);
+    assert.equal(app.mainEntityOfPage["@id"], `${canonical}#webpage`);
     assert.ok(app.featureList.length >= 6, lang);
     assert.equal(app.applicationCategory, riptide.categoryFor(lang));
     const faq = graph.find((node) => node["@type"] === "FAQPage");
+    assert.equal(faq["@id"], `${canonical}#faq`);
     assert.equal(faq.mainEntity.length, 4, lang);
     assert.equal(faq.inLanguage, lang);
-    for (const question of faq.mainEntity) {
-      assert.ok(html.includes(question.name), `Question must be visible: ${question.name}`);
-      assert.ok(html.includes(question.acceptedAnswer.text.slice(0, 40)), `Answer must be visible: ${question.name}`);
+    const questions = riptide.faqFor(lang);
+    for (const [index, question] of questions.entries()) {
+      assert.equal(faq.mainEntity[index].name, question.q, lang);
+      assert.equal(faq.mainEntity[index].acceptedAnswer.text, question.a, lang);
     }
-    assert.ok(html.includes(`href="${riptide.launch.url}"`), "The live tool is linked from the page");
-    assert.equal(graph.filter((node) => node["@type"] === "ImageObject").length, riptide.images.length, lang);
+    assert.equal(graph.filter((node) => node["@type"] === "BreadcrumbList").length, 1, lang);
+    assert.ok(graph.some((node) => node["@type"] === "WebPage" && node["@id"] === `${canonical}#webpage`), lang);
   }
 });
 
