@@ -5,6 +5,7 @@ import { renderArticle } from "./Article.js";
 import { renderAbout } from "./About.js";
 import { escapeHTML } from "./dom.js";
 import { renderContact } from "./Contact.js";
+import { renderReels } from "./Reels.js";
 
 const RENDERERS = {
   home: renderHero,
@@ -50,6 +51,15 @@ export class SectionHost {
     }
     this.prepare(station, lang, params);
     this.activate(station, { instant: true });
+  }
+
+  renderReels(lang = this.lang, params = {}) {
+    this.active?.classList.remove("is-active");
+    this.active = renderReels(lang, params);
+    this.active.classList.add("is-active");
+    this.sections.set("reels", this.active);
+    this.root.appendChild(this.active);
+    this.active.focus?.({ preventScroll: true });
   }
 
   prepare(station, lang = this.lang, params = {}) {

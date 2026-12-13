@@ -75,3 +75,19 @@ Aucun moteur de rendu ni navigateur n'est disponible dans ce bac à sable :
 la vérification visuelle réelle (pixel-perfect, FPS, rendu WebGL) ne peut pas
 être faite ici. Les contrôles automatisés couvrent la structure, les liens,
 les erreurs JS en repli DOM et la cohérence des schémas.
+
+## 6. Le fil — pivot de forme
+
+Après revue, la forme retenue n'est plus la grille de sections mais une
+**séquence verticale d'images pleines écran**, sur le modèle du défilement
+réciproque : on ne choisit pas une page, on fait défiler.
+
+- `/reels/` : une couverture typographique, puis les projets dans l'ordre
+  curatorial, chacun sur son image principale avec sa légende, le film iProf
+  en lecteur natif, puis une fin de fil.
+- Navigation : glisser (souris, doigt), molette, ↑/↓, Home/End, boutons
+  latéraux. Pas d'autoplay : le film ne se charge qu'à la demande.
+- Le lecteur est défilable à l'intérieur (les cadres ne captent plus la
+  molette), `?index=N` ouvre le cadre N.
+- Le stage 3D n'est plus la couche principale de cette page : il reste en
+  arrière-plan, le contenu porte l'expérience.

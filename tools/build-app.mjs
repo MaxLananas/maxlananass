@@ -93,6 +93,7 @@ const CHROME = `
     <a href="/article/toulouse-pont-neuf-minecraft/" data-route><span class="nav-num">03</span>Editorial</a>
     <a href="/about/" data-route><span class="nav-num">04</span>About</a>
     <a href="/contact/" data-route><span class="nav-num">05</span>Contact</a>
+    <a href="/reels/" data-route><span class="nav-num">06</span>Fil</a>
   </nav>
   <div class="header-right">
     <a class="header-cta" href="/contact/" data-route>Lancer un projet</a>
@@ -239,6 +240,7 @@ for (const lang of ["fr"]) {
   routes.push({ ...articleRoute(lang), lang });
   routes.push({ ...sectionRoute(lang, "/about/", "À propos"), lang });
   routes.push({ ...sectionRoute(lang, "/contact/", "Contact"), lang });
+  routes.push({ path: "/reels/", canonical: `${BASE}/reels/`, title: `${SITE.name} — Le fil`, description: "Le portfolio en séquence : les builds et projets de MaxLananas, image par image, en plein écran.", summary: "Le fil", alternates: alternateRoutes("/reels/"), lang });
   for (const project of PROJECTS) routes.push({ ...projectRoute(project, lang), lang });
 }
 

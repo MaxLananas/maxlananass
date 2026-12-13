@@ -23,6 +23,7 @@ export function renderHero(lang) {
         <div class="hero-actions">
           <a class="button button-solid" href="/architecture/">${escapeHTML(copy.galleryHeading)} <span aria-hidden="true">↘</span></a>
           <a class="button" href="/software/">${escapeHTML(copy.projectsEyebrow)}</a>
+          <a class="button" href="/reels/">Le fil <span aria-hidden="true">↕</span></a>
         </div>
       </div>
       <aside class="hero-specimen" aria-label="Featured project: ${escapeHTML(project.name)}">

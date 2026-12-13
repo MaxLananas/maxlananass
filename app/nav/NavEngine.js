@@ -33,10 +33,13 @@ export class NavEngine {
     this._observer = null;
     this._wheelObserver = null;
     this._keyHandler = this._onKeyDown.bind(this);
+    this._bound = false;
     this._bind();
   }
 
   _bind() {
+    if (this._bound) return;
+    this._bound = true;
     this._wheelObserver = Observer.create({
       target: window,
       type: "wheel",
@@ -100,6 +103,19 @@ export class NavEngine {
     }) : null;
 
     window.addEventListener("keydown", this._keyHandler);
+  }
+
+  disable() {
+    this._wheelObserver?.destroy?.();
+    this._observer?.destroy?.();
+    this._wheelObserver = null;
+    this._observer = null;
+    window.removeEventListener("keydown", this._keyHandler);
+    this._bound = false;
+  }
+
+  enable() {
+    if (!this._bound) this._bind();
   }
 
   _scrubBy(step) {

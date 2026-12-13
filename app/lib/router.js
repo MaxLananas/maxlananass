@@ -7,6 +7,7 @@ export const ROUTES = {
   article: MUSEUM_ARTICLE_PATH,
   about: "/about/",
   contact: "/contact/",
+  reels: "/reels/",
 };
 
 const ALIASES = new Map([
@@ -51,6 +52,7 @@ export function parseRoute(input) {
   else if (path === ROUTES.article) route = "article";
   else if (path === ROUTES.about) route = "about";
   else if (path === ROUTES.contact) route = "contact";
+  else if (path === ROUTES.reels) route = "reels";
   else {
     const match = path.match(PROJECT_PATTERN);
     if (match) {
@@ -71,6 +73,9 @@ export function parseRoute(input) {
   if (route === "software") {
     params.query = query.get("q") || "";
   }
+  if (route === "reels") {
+    params.index = query.get("index") ? Math.max(0, Number(query.get("index")) || 0) : null;
+  }
   return { lang, path, route, params, query };
 }
 
@@ -83,6 +88,7 @@ export function routePath(route, params = {}, lang = "fr") {
       case "article": return ROUTES.article;
       case "about": return ROUTES.about;
       case "contact": return ROUTES.contact;
+      case "reels": return ROUTES.reels;
       case "project": return `/project/${params.slug || ""}/`;
       default: return ROUTES.home;
     }

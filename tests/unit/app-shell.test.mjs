@@ -22,10 +22,11 @@ test("every route shell is a complete document that mounts the spatial runtime",
 test("the generated sitemap publishes canonical routes only", async () => {
   const sitemap = await read("sitemap.xml");
   const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-  assert.equal(locs.length, 32);
+  assert.equal(locs.length, 33);
   assert.ok(locs.includes("https://maxlananas.is-a.dev/"));
   assert.ok(locs.includes("https://maxlananas.is-a.dev/project/iprof-redesign/"));
   assert.ok(locs.includes("https://maxlananas.is-a.dev/builds/page/2/"));
+  assert.ok(locs.includes("https://maxlananas.is-a.dev/reels/"));
   assert.ok(!locs.some((loc) => loc.includes("/projects/") || loc.includes("/fr/") || loc.includes("/es/")));
   assert.ok(!locs.some((loc) => loc.endsWith("/404.html")));
 });

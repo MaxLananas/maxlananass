@@ -94,6 +94,17 @@ function onArrive(index) {
 async function applyRoute(route, { initial = false } = {}) {
   currentLang = route.lang;
   if (!host) return;
+  if (route.route !== "reels") nav?.enable();
+
+  if (route.route === "reels") {
+    closeModal({ restore: false });
+    closeLightbox({ restoreUrl: false });
+    nav?.disable();
+    host.renderReels(route.lang, route.params);
+    document.body.dataset.section = "reels";
+    updateChrome("home");
+    return;
+  }
 
   if (route.route === "project") {
     closeLightbox({ restoreUrl: false });
@@ -218,6 +229,11 @@ async function fallback(route) {
   const lang = route.lang;
   for (const station of STATIONS) {
     host.prepare(station.id, lang, {});
+  }
+  if (route.route === "reels") {
+    host.renderReels(lang, route.params);
+    document.body.dataset.section = "reels";
+    return;
   }
   const current = host.routeStation(route);
   if (current && host.sections.has(current)) {
