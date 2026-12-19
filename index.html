@@ -43,25 +43,27 @@
 
     <section class="notes-page" id="notes" aria-labelledby="notes-title">
       <div class="dither-bridge" aria-hidden="true">
-        <span class="bridge-pixels">
-          <i class="bridge-tile bridge-tile--blue bridge-tile--top-1"></i>
-          <i class="bridge-tile bridge-tile--lime bridge-tile--top-2"></i>
-          <i class="bridge-tile bridge-tile--blue bridge-tile--top-3"></i>
-          <i class="bridge-tile bridge-tile--lime bridge-tile--top-4"></i>
-          <i class="bridge-tile bridge-tile--blue bridge-tile--mid-1"></i>
-          <i class="bridge-tile bridge-tile--blue bridge-tile--mid-2"></i>
-          <i class="bridge-tile bridge-tile--lime bridge-tile--mid-3"></i>
-          <i class="bridge-tile bridge-tile--blue bridge-tile--low-1"></i>
-          <i class="bridge-tile bridge-tile--lime bridge-tile--low-2"></i>
-          <i class="bridge-tile bridge-tile--blue bridge-tile--low-3"></i>
-          <i class="bridge-tile bridge-tile--blue bridge-tile--low-4"></i>
-          <i class="bridge-tile bridge-tile--lime bridge-tile--low-5"></i>
-          <i class="bridge-tile bridge-tile--blue bridge-tile--low-6"></i>
-          <i class="bridge-tile bridge-tile--lime bridge-tile--low-7"></i>
-          <i class="bridge-tile bridge-tile--blue bridge-tile--low-8"></i>
-          <i class="bridge-tile bridge-tile--lime bridge-tile--low-9"></i>
-        </span>
-        <span class="bridge-grain"></span>
+        <svg class="bridge-art" viewBox="0 0 1600 700" preserveAspectRatio="none" shape-rendering="crispEdges" focusable="false">
+          <defs>
+            <pattern id="bridge-grain" width="4" height="4" patternUnits="userSpaceOnUse">
+              <circle cx="1" cy="1" r=".8" fill="#b9b9ad" fill-opacity=".36"/>
+            </pattern>
+          </defs>
+          <rect width="1600" height="700" fill="#10110f"/>
+          <rect width="1600" height="700" fill="url(#bridge-grain)"/>
+          <path d="M420 0V220M420 98H1600" fill="none" stroke="#f2f1ec" stroke-opacity=".16" stroke-width="1" shape-rendering="auto"/>
+          <path d="M0 220H156V300H313V220H470V378H549V300H784V378H1600V700H0V220Z" fill="#f2f1ec"/>
+          <rect x="1254" y="300" width="79" height="78" fill="#f2f1ec"/>
+          <path d="M157 220H313V378H157ZM470 300H549V378H470ZM784 300H862V378H784ZM157 378H235V456H157ZM862 378H941V456H862Z" fill="#10110f"/>
+          <g fill="#0739d5">
+            <path d="M627 220H706V299H627ZM784 220H863V299H784ZM0 378H78V456H0ZM313 378H392V456H313Z"/>
+            <path d="M392 456H471V535H392ZM549 456H628V535H549ZM706 456H785V535H706ZM862 456H941V535H862ZM1019 456H1098V535H1019Z"/>
+          </g>
+          <g fill="#9afa83">
+            <path d="M706 220H785V299H706ZM862 220H941V299H862ZM392 378H471V456H392Z"/>
+            <path d="M470 456H549V535H470ZM784 456H863V535H784ZM941 456H1020V535H941ZM1098 456H1177V535H1098Z"/>
+          </g>
+        </svg>
       </div>
 
       <header class="notes-header">
