@@ -46,7 +46,7 @@ h1, h2, h3, p, figure { margin: 0; }
   position: relative;
   z-index: 1;
   width: 100%;
-  height: clamp(170px, 43.75vw, 700px);
+  height: clamp(170px, 20vw, 320px);
   margin-top: -1px;
   overflow: hidden;
   background: var(--paper);
@@ -160,7 +160,7 @@ h1, h2, h3, p, figure { margin: 0; }
   .hero-nav a { font-size: 8px; letter-spacing: .06em; }
   .hero-nav.is-docked { top: 10px; gap: clamp(12px, 3.5vw, 22px); padding: 10px 16px; }
   .brand-name { font-size: 9px; }
-  .dither-bridge { height: max(170px, 43.75vw); }
+  .dither-bridge { height: clamp(170px, 30vw, 240px); }
   .notes-heading { grid-template-columns: 1fr; row-gap: 19px; padding-top: 68px; }
   .notes-heading .eyebrow, .notes-heading h2, .notes-intro { grid-column: 1; }
   .notes-heading h2 { font-size: clamp(62px, 15vw, 112px); }
