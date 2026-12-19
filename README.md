@@ -17,11 +17,11 @@ the arrow keys, the swipe and the bottom scrubber all move you sideways, eased b
   no Font Awesome, one shared sprite per page.
 - **The dithered field** — the index is a solid black pixel mass traced cell by cell
   from the reference layout (`FIELD_ROWS` in `app.js`, 41 × 26). Every cell carries a
-  registration tick, and the pointer carries a white light that is rendered as real
-  character dithering: lit cells fade through the familiar monochrome ramp
-  (`.:-=+*#%@░▒▓█`), selected by a Bayer 4×4 ordered-dither matrix. The white light
-  comes from the softly fading glyphs themselves, with no broad halo washing over
-  the mass. The canvas only redraws while something moves.
+  registration tick, and pointer movement leaves a narrow white character trail.
+  Its recent path is interpolated into a continuous ribbon, then fades over time;
+  cells use a restrained ASCII density ramp (` .:-=+*#%@`) with Bayer 4×4
+  dithering. There is no radial glow or circular cursor spot, and the canvas sleeps
+  when the trail has faded.
 - **Lenis** — horizontal smooth scroll (`assets/vendor/lenis.min.js`, MIT) drives the
   deck; `app.js` adds soft snapping, 1:1 dragging with momentum, keyboard, the scrubber
   and in-page links on top. If `window.Lenis` is missing, a one-gesture-per-chapter

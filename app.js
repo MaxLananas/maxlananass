@@ -7,10 +7,8 @@ const normalizePath = (path) => path.replace(/\/index\.html?$/i, '/').replace(/\
 /*                                                                           */
 /* The silhouette is traced from the reference layout: a solid black pixel    */
 /* mass over the right and bottom of the page, with holes and islands. Every  */
-/* cell carries a small registration tick. The pointer carries a white light  */
-/* that is rendered as real character dithering: each cell's glyph comes from */
-/* the light level at that cell, jittered by a Bayer ordered-dither matrix    */
-/* so mid-tones break into a pattern of special characters.                   */
+/* cell carries a small registration tick. A restrained white character trail */
+/* follows the cursor path, with Bayer dithering and a gradual fade behind it. */
 /* ======================================================================== */
 
 const FIELD_ROWS = [
@@ -56,9 +54,9 @@ const BAYER4 = [
   15, 7, 13, 5,
 ];
 
-/* A familiar monochrome dithering ramp: punctuation through dense ASCII
-   marks, then the classic shaded blocks. Glyphs fade in softly over the mass. */
-const FIELD_GLYPHS = ' .:-=+*#%@░▒▓█';
+/* A restrained, conventional ASCII density ramp, from sparse to dense. */
+const FIELD_GLYPHS = ' .:-=+*#%@';
+const FIELD_TRAIL_MS = 760;
 
 function mountField(canvas, host) {
   const context = canvas.getContext('2d');
@@ -73,7 +71,7 @@ function mountField(canvas, host) {
   let heat = null;
   let dpr = 1;
 
-  let pointer = { x: -1, y: -1, active: false };
+  const trail = [];
   let frame = 0;
   let busy = false;
   let hasHeat = false;
@@ -142,14 +140,10 @@ function mountField(canvas, host) {
     context.drawImage(layer, 0, 0);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // White light comes from the glyphs themselves: no broad screen-blended
-    // halo, which used to wash out a whole patch of the black pixel field.
-    // The light is drawn as character dithering: every lit cell shows a glyph
-    // from the ramp, chosen from the light level at that cell jittered by the
-    // Bayer threshold at its position. Mid-tones therefore resolve into a
-    // pattern of special characters without a noisy, flickering texture.
-    if (pointer.active || hasHeat) {
-      context.font = `${Math.max(6, Math.round(cell * 0.95))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    // The white character trail is the light source; no radial halo or cursor
+    // spot. A fixed ASCII ramp and Bayer threshold keep its texture coherent.
+    if (hasHeat) {
+      context.font = `${Math.max(7, Math.round(cell * 0.72))}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       for (let row = 0; row < rows; row += 1) {
@@ -175,20 +169,64 @@ function mountField(canvas, host) {
 
   }
 
-  function updateHeat() {
-    const radius = cell * 5.4;
+  function recordTrailPoint(x, y, now) {
+    const previous = trail[trail.length - 1];
+    if (!previous || now - previous.time > FIELD_TRAIL_MS) {
+      trail.length = 0;
+      trail.push({ x, y, time: now });
+      return;
+    }
+
+    const distance = Math.hypot(x - previous.x, y - previous.y);
+    const minSpacing = Math.max(2.5, cell * 0.18);
+    if (distance < minSpacing) return;
+
+    // Interpolate long pointer jumps so a quick flick leaves a continuous line.
+    const steps = Math.ceil(distance / Math.max(3, cell * 0.32));
+    for (let step = 1; step <= steps; step += 1) {
+      const t = step / steps;
+      trail.push({
+        x: previous.x + (x - previous.x) * t,
+        y: previous.y + (y - previous.y) * t,
+        time: previous.time + (now - previous.time) * t,
+      });
+    }
+    if (trail.length > 80) trail.splice(0, trail.length - 80);
+  }
+
+  function updateHeat(now) {
+    while (trail.length && now - trail[0].time > FIELD_TRAIL_MS) trail.shift();
+    const radius = cell * 1.65;
     let energy = 0;
+
     for (let row = 0; row < rows; row += 1) {
       const cy = row * cell + cell / 2;
       for (let col = 0; col < cols; col += 1) {
         const index = row * cols + col;
-        const cx = col * cell + cell / 2;
         let target = 0;
-        if (pointer.active) {
-          const distance = Math.hypot(cx - pointer.x, cy - pointer.y);
-          target = clamp(1 - distance / radius, 0, 1);
-          target *= target;
+        if (filled[index] && trail.length) {
+          const cx = col * cell + cell / 2;
+          if (trail.length === 1) {
+            const point = trail[0];
+            const age = clamp(1 - (now - point.time) / FIELD_TRAIL_MS, 0, 1);
+            const distance = Math.hypot(cx - point.x, cy - point.y);
+            target = Math.pow(clamp(1 - distance / radius, 0, 1), 2) * age;
+          } else {
+            for (let i = 1; i < trail.length; i += 1) {
+              const a = trail[i - 1];
+              const b = trail[i];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const lengthSq = dx * dx + dy * dy;
+              const t = lengthSq ? clamp(((cx - a.x) * dx + (cy - a.y) * dy) / lengthSq, 0, 1) : 0;
+              const distance = Math.hypot(cx - (a.x + dx * t), cy - (a.y + dy * t));
+              const age = clamp(1 - (now - b.time) / FIELD_TRAIL_MS, 0, 1);
+              const strength = Math.pow(clamp(1 - distance / radius, 0, 1), 2) * age;
+              if (strength > target) target = strength;
+            }
+          }
         }
+
         const current = heat[index];
         heat[index] = current + (target - current) * (target > current ? 0.3 : 0.085);
         energy += heat[index];
@@ -197,12 +235,12 @@ function mountField(canvas, host) {
     return energy;
   }
 
-  function loop() {
+  function loop(now) {
     frame = 0;
-    const energy = updateHeat();
+    const energy = updateHeat(now);
     hasHeat = energy > 0.02;
     paint();
-    if (!prefersReducedMotion && (pointer.active || energy > 0.05)) {
+    if (!prefersReducedMotion && (trail.length || energy > 0.05)) {
       frame = requestAnimationFrame(loop);
       busy = true;
     } else {
@@ -216,22 +254,24 @@ function mountField(canvas, host) {
     busy = true;
   }
 
-  host.addEventListener('pointermove', (event) => {
+  function trackPointer(event) {
     const rect = host.getBoundingClientRect();
-    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top, active: true };
+    recordTrailPoint(event.clientX - rect.left, event.clientY - rect.top, performance.now());
     wake();
-  }, { passive: true });
+  }
 
+  host.addEventListener('pointermove', trackPointer, { passive: true });
+  host.addEventListener('pointerdown', trackPointer, { passive: true });
   host.addEventListener('pointerleave', () => {
-    pointer.active = false;
-    wake();
+    if (prefersReducedMotion) {
+      trail.length = 0;
+      heat.fill(0);
+      hasHeat = false;
+      paint();
+    } else {
+      wake();
+    }
   });
-
-  host.addEventListener('pointerdown', (event) => {
-    const rect = host.getBoundingClientRect();
-    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top, active: true };
-    wake();
-  }, { passive: true });
 
   if ('ResizeObserver' in window) {
     let resizeFrame = 0;
