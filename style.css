@@ -347,7 +347,7 @@ h1, h2, h3, p, figure { margin: 0; }
   border-top: 1px solid rgba(20,21,15,.65);
   border-radius: 0;
   background: var(--project-paper);
-  box-shadow: 0 3px 12px rgba(20,21,15,.055);
+  box-shadow: 0 -8px 15px rgba(20,21,15,.17), 0 1px 0 rgba(255,255,255,.7) inset;
   text-align: left;
   cursor: pointer;
   transform: translate3d(0,0,0);
@@ -360,7 +360,7 @@ h1, h2, h3, p, figure { margin: 0; }
 #notes-archive .note-row:nth-child(5) { --project-paper: #ecdfa9; }
 #notes-archive .note-row:nth-child(6) { --project-paper: #e6ccd4; }
 #notes-archive .note-row:nth-child(7) { --project-paper: #cadbd3; }
-#notes-archive .note-row:last-child { margin-bottom: 0; border-bottom: 1px solid rgba(20,21,15,.65); }
+#notes-archive .note-row:last-child { height: var(--deck-step); margin-bottom: 0; padding-block: 2px; border-bottom: 1px solid rgba(20,21,15,.65); }
 #notes-archive .note-row::before {
   content: "";
   position: absolute;
@@ -393,7 +393,7 @@ h1, h2, h3, p, figure { margin: 0; }
   display: block;
   overflow: hidden;
   color: #14150f;
-  font-size: clamp(38px, 6vw, 90px);
+  font-size: clamp(38px, 5vw, 80px);
   font-weight: 400;
   line-height: .9;
   letter-spacing: -.075em;
