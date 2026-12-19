@@ -3,26 +3,14 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const normalizePath = (path) => path.replace(/\/index\.html?$/i, '/').replace(/\/+$/, '') || '/';
 
 /* ======================================================================== */
-/* Pseudo random                                                            */
-/* ======================================================================== */
-
-function mulberry32(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/* ======================================================================== */
 /* The dithered field                                                        */
 /*                                                                           */
 /* The silhouette is traced from the reference layout: a solid black pixel    */
 /* mass over the right and bottom of the page, with holes and islands. Every  */
-/* cell carries a small registration tick, and cells near the pointer break   */
-/* into independently animated pixels.                                        */
+/* cell carries a small registration tick. The pointer carries a white light  */
+/* that is rendered as real character dithering: each cell's glyph comes from */
+/* the light level at that cell, jittered by a Bayer ordered-dither matrix    */
+/* so mid-tones break into a pattern of special characters.                   */
 /* ======================================================================== */
 
 const FIELD_ROWS = [
@@ -58,10 +46,26 @@ const FIELD_COLS = FIELD_ROWS[0].length;
 const INK = '#111109';
 const PAPER = '#f4f3ee';
 
+/* Ordered-dither threshold matrix (Bayer 4×4, values 0..15). A cell's light
+   level is compared against the threshold at its position, so flat mid-tones
+   become a regular pattern of characters instead of a smooth wash. */
+const BAYER4 = [
+  0, 8, 2, 10,
+  12, 4, 14, 6,
+  3, 11, 1, 9,
+  15, 7, 13, 5,
+];
+
+/* A wider character palette for the light: Braille, math marks, ornaments and
+   print-like blocks. Each glyph is revealed softly so the black mass remains
+   continuous instead of snapping between whole bright and dark tiles. */
+const FIELD_GLYPHS = [
+  '·', '˙', '⠂', '⠄', '⠆', '⠇', '∴', '⁖', '⋮', '✳', '░', '▒',
+];
+
 function mountField(canvas, host) {
   const context = canvas.getContext('2d');
   const layer = document.createElement('canvas');
-  const random = mulberry32(20260419);
 
   let width = 0;
   let height = 0;
@@ -70,15 +74,12 @@ function mountField(canvas, host) {
   let rows = 0;
   let filled = null;
   let heat = null;
-  let seeds = null;
-  let bob = null;
   let dpr = 1;
 
   let pointer = { x: -1, y: -1, active: false };
   let frame = 0;
   let busy = false;
   let hasHeat = false;
-  const started = performance.now();
 
   function isFilled(col, row) {
     const gx = clamp(Math.round((col / Math.max(1, cols - 1)) * (FIELD_COLS - 1)), 0, FIELD_COLS - 1);
@@ -96,25 +97,20 @@ function mountField(canvas, host) {
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
 
-    cell = clamp(Math.round(width / FIELD_COLS), 17, 46);
+    cell = clamp(Math.round(width / (FIELD_COLS * 1.4)), 12, 34);
     cols = Math.ceil(width / cell);
     rows = Math.ceil(height / cell);
 
     filled = new Uint8Array(cols * rows);
     heat = new Float32Array(cols * rows);
-    seeds = new Float32Array(cols * rows);
-    bob = new Float32Array(cols * rows);
     for (let row = 0; row < rows; row += 1) {
       for (let col = 0; col < cols; col += 1) {
-        const index = row * cols + col;
-        filled[index] = isFilled(col, row) ? 1 : 0;
-        seeds[index] = random() * Math.PI * 2;
-        bob[index] = 0.6 + random() * 0.8;
+        filled[row * cols + col] = isFilled(col, row) ? 1 : 0;
       }
     }
 
     drawLayer();
-    paint(performance.now());
+    paint();
   }
 
   /* The still mass — solid cells and registration ticks — is drawn once into an
@@ -143,63 +139,47 @@ function mountField(canvas, host) {
     }
   }
 
-  function paint(now) {
-    const time = now - started;
+  function paint() {
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.drawImage(layer, 0, 0);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Indigo halo, screened over the mass exactly like the reference capture.
-    if (pointer.active) {
-      const radius = cell * 4.6;
-      const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, radius);
-      glow.addColorStop(0, 'rgba(58, 40, 255, 0.92)');
-      glow.addColorStop(0.28, 'rgba(48, 32, 226, 0.42)');
-      glow.addColorStop(0.62, 'rgba(38, 26, 190, 0.16)');
-      glow.addColorStop(1, 'rgba(30, 20, 160, 0)');
-      context.save();
-      context.globalCompositeOperation = 'screen';
-      context.fillStyle = glow;
-      context.fillRect(pointer.x - radius, pointer.y - radius, radius * 2, radius * 2);
-      context.restore();
-    }
-
-    // Pixels near the pointer detach from the mass and animate on their own.
+    // White light comes from the glyphs themselves: no broad screen-blended
+    // halo, which used to wash out a whole patch of the black pixel field.
+    // The light is drawn as character dithering: every lit cell shows a glyph
+    // from the ramp, chosen from the light level at that cell jittered by the
+    // Bayer threshold at its position. Mid-tones therefore resolve into a
+    // pattern of special characters without a noisy, flickering texture.
     if (pointer.active || hasHeat) {
-      const radius = cell * 4.6;
+      context.font = `${Math.max(6, Math.round(cell * 0.95))}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
       for (let row = 0; row < rows; row += 1) {
         const y = row * cell;
         for (let col = 0; col < cols; col += 1) {
           const index = row * cols + col;
           if (!filled[index]) continue;
           const level = heat[index];
-          if (level < 0.03) continue;
+          if (level < 0.015) continue;
           const x = col * cell;
-          const shimmer = Math.sin(time * 0.0062 * bob[index] + seeds[index]) * 0.5 + 0.5;
-          const blink = !prefersReducedMotion && level > 0.35 && shimmer > 0.76;
-          const inset = Math.round(level * cell * 0.17);
+          const bayer = BAYER4[(row % 4) * 4 + (col % 4)] / 15;
+          const value = clamp(level + (bayer - 0.5) * 0.16, 0, 1);
+          const glyph = FIELD_GLYPHS[Math.round(value * (FIELD_GLYPHS.length - 1))];
+          // Keep the underlying tile and registration marks untouched; the
+          // glyph itself fades in gently instead of flashing a whole bright cell.
+          context.globalAlpha = clamp(Math.pow(level, 1.15) * 0.62, 0, 0.62);
           context.fillStyle = PAPER;
-          context.fillRect(x, y, cell, cell);
-          if (blink) continue;
-          const mix = Math.min(1, level);
-          context.fillStyle = `rgb(${Math.round(17 + 26 * mix)},${Math.round(17 + 12 * mix)},${Math.round(9 + 196 * mix)})`;
-          context.fillRect(x + inset, y + inset, cell - inset * 2, cell - inset * 2);
+          context.fillText(glyph, x + cell / 2, y + cell / 2 + 1);
+          context.globalAlpha = 1;
         }
       }
     }
 
-    if (pointer.active) {
-      const col = Math.floor(pointer.x / cell);
-      const row = Math.floor(pointer.y / cell);
-      context.strokeStyle = 'rgba(64, 44, 255, 0.8)';
-      context.lineWidth = 1;
-      context.strokeRect(col * cell + 0.5, row * cell + 0.5, cell - 1, cell - 1);
-    }
   }
 
   function updateHeat() {
-    const radius = cell * 4.2;
+    const radius = cell * 5.4;
     let energy = 0;
     for (let row = 0; row < rows; row += 1) {
       const cy = row * cell + cell / 2;
@@ -220,11 +200,11 @@ function mountField(canvas, host) {
     return energy;
   }
 
-  function loop(now) {
+  function loop() {
     frame = 0;
     const energy = updateHeat();
     hasHeat = energy > 0.02;
-    paint(now);
+    paint();
     if (!prefersReducedMotion && (pointer.active || energy > 0.05)) {
       frame = requestAnimationFrame(loop);
       busy = true;
