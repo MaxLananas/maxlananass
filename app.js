@@ -2,23 +2,250 @@ const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matc
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const normalizePath = (path) => path.replace(/\/index\.html?$/i, '/').replace(/\/+$/, '') || '/';
 
-/* ------------------------------------------------------------------ intro -- */
+/* ======================================================================== */
+/* Pseudo random                                                            */
+/* ======================================================================== */
 
-const word = document.querySelector('.rotating-word');
-if (word && !prefersReducedMotion) {
-  const words = ['considered', 'useful', 'playful', 'careful'];
-  let index = 0;
-  window.setInterval(() => {
-    word.classList.add('is-changing');
-    window.setTimeout(() => {
-      index = (index + 1) % words.length;
-      word.textContent = words[index];
-      word.classList.remove('is-changing');
-    }, 240);
-  }, 3400);
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-/* ----------------------------------------------------------------- plates -- */
+/* ======================================================================== */
+/* The dithered field                                                        */
+/*                                                                           */
+/* The silhouette is traced from the reference layout: a solid black pixel    */
+/* mass over the right and bottom of the page, with holes and islands. Every  */
+/* cell carries a small registration tick, and cells near the pointer break   */
+/* into independently animated pixels.                                        */
+/* ======================================================================== */
+
+const FIELD_ROWS = [
+  '.................###.....................',
+  '..................#......................',
+  '.........................................',
+  '.........................................',
+  '....................................#....',
+  '...............................#...##..#.',
+  '...............................######..##',
+  '................................####.#.##',
+  '................................###.#####',
+  '................................####..###',
+  '...................#......##...##########',
+  '...................#.####################',
+  '..................##..###################',
+  '..................#######################',
+  '.........###.....########################',
+  '.........#.#.############################',
+  '..#.#..####.#######################.#####',
+  '######.#############################.###.',
+  '#####.#############################..#...',
+  '###############################.##.......',
+  '################################.........',
+  '###################.#########............',
+  '####################.#####.#.............',
+  '##################.#.#.##.##.............',
+  '#####################.##.##..............',
+  '#####################.###.#..............'
+];
+
+const FIELD_COLS = FIELD_ROWS[0].length;
+
+function mountField(canvas, host) {
+  const context = canvas.getContext('2d');
+  const random = mulberry32(20260419);
+
+  let width = 0;
+  let height = 0;
+  let cell = 34;
+  let cols = 0;
+  let rows = 0;
+  let filled = null;
+  let heat = null;
+  let seeds = null;
+  let bob = null;
+  let dpr = 1;
+
+  let pointer = { x: -1, y: -1, active: false };
+  let frame = 0;
+  let busy = false;
+  const started = performance.now();
+
+  function isFilled(col, row) {
+    const gx = clamp(Math.round((col / Math.max(1, cols - 1)) * (FIELD_COLS - 1)), 0, FIELD_COLS - 1);
+    const gy = clamp(Math.round((row / Math.max(1, rows - 1)) * (FIELD_ROWS.length - 1)), 0, FIELD_ROWS.length - 1);
+    return FIELD_ROWS[gy][gx] === '#';
+  }
+
+  function rebuild() {
+    const rect = host.getBoundingClientRect();
+    width = Math.max(1, Math.round(rect.width));
+    height = Math.max(1, Math.round(rect.height));
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+
+    cell = clamp(Math.round(width / FIELD_COLS), 17, 46);
+    cols = Math.ceil(width / cell);
+    rows = Math.ceil(height / cell);
+
+    filled = new Uint8Array(cols * rows);
+    heat = new Float32Array(cols * rows);
+    seeds = new Float32Array(cols * rows);
+    bob = new Float32Array(cols * rows);
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        const index = row * cols + col;
+        filled[index] = isFilled(col, row) ? 1 : 0;
+        seeds[index] = random() * Math.PI * 2;
+        bob[index] = 0.6 + random() * 0.8;
+      }
+    }
+    paint(performance.now());
+  }
+
+  function paint(now) {
+    const time = now - started;
+    context.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context.clearRect(0, 0, width, height);
+
+    const radius = cell * 4.2;
+
+    if (pointer.active) {
+      const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, radius * 1.25);
+      glow.addColorStop(0, 'rgba(43, 28, 255, 0.26)');
+      glow.addColorStop(0.5, 'rgba(43, 28, 255, 0.09)');
+      glow.addColorStop(1, 'rgba(43, 28, 255, 0)');
+      context.fillStyle = glow;
+      context.fillRect(pointer.x - radius * 1.4, pointer.y - radius * 1.4, radius * 2.8, radius * 2.8);
+    }
+
+    // Solid mass: neighbouring cells touch, exactly like the reference.
+    for (let row = 0; row < rows; row += 1) {
+      const y = row * cell;
+      for (let col = 0; col < cols; col += 1) {
+        const index = row * cols + col;
+        if (!filled[index]) continue;
+        const h = heat[index];
+        const x = col * cell;
+
+        if (h > 0.02) {
+          const level = Math.min(1, h);
+          const shimmer = Math.sin(time * 0.007 * bob[index] + seeds[index]) * 0.5 + 0.5;
+          let color;
+          if (!prefersReducedMotion && level > 0.4 && shimmer > 0.74) {
+            color = '#f4f3ee'; // the pixel blinks out of the mass
+          } else {
+            color = `rgb(${Math.round(16 + 28 * level)},${Math.round(16 + 18 * level)},${Math.round(14 + 188 * level)})`;
+          }
+          const inset = Math.round(level * cell * 0.16);
+          context.fillStyle = color;
+          context.fillRect(x + inset, y + inset, cell - inset * 2, cell - inset * 2);
+        } else {
+          context.fillStyle = '#111109';
+          context.fillRect(x, y, cell, cell);
+        }
+      }
+    }
+
+    // Registration ticks at every grid corner, light on black, dark on paper.
+    for (let row = 0; row <= rows; row += 1) {
+      for (let col = 0; col <= cols; col += 1) {
+        const onBlack = filled[clamp(row, 0, rows - 1) * cols + clamp(col, 0, cols - 1)] === 1;
+        context.fillStyle = onBlack ? 'rgba(244, 243, 238, 0.22)' : 'rgba(17, 17, 9, 0.13)';
+        context.fillRect(col * cell - 1.5, row * cell - 1.5, 3, 3);
+      }
+    }
+
+    if (pointer.active) {
+      const col = Math.floor(pointer.x / cell);
+      const row = Math.floor(pointer.y / cell);
+      context.strokeStyle = 'rgba(43, 28, 255, 0.75)';
+      context.lineWidth = 1;
+      context.strokeRect(col * cell + 0.5, row * cell + 0.5, cell - 1, cell - 1);
+    }
+  }
+
+  function updateHeat() {
+    const radius = cell * 4.2;
+    let energy = 0;
+    for (let row = 0; row < rows; row += 1) {
+      const cy = row * cell + cell / 2;
+      for (let col = 0; col < cols; col += 1) {
+        const index = row * cols + col;
+        const cx = col * cell + cell / 2;
+        let target = 0;
+        if (pointer.active) {
+          const distance = Math.hypot(cx - pointer.x, cy - pointer.y);
+          target = clamp(1 - distance / radius, 0, 1);
+          target *= target;
+        }
+        const current = heat[index];
+        heat[index] = current + (target - current) * (target > current ? 0.3 : 0.085);
+        energy += heat[index];
+      }
+    }
+    return energy;
+  }
+
+  function loop(now) {
+    frame = 0;
+    const energy = updateHeat();
+    paint(now);
+    if (!prefersReducedMotion && (pointer.active || energy > 0.05)) {
+      frame = requestAnimationFrame(loop);
+      busy = true;
+    } else {
+      busy = false;
+    }
+  }
+
+  function wake() {
+    if (busy || frame) return;
+    frame = requestAnimationFrame(loop);
+    busy = true;
+  }
+
+  host.addEventListener('pointermove', (event) => {
+    const rect = host.getBoundingClientRect();
+    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top, active: true };
+    wake();
+  }, { passive: true });
+
+  host.addEventListener('pointerleave', () => {
+    pointer.active = false;
+    wake();
+  });
+
+  host.addEventListener('pointerdown', (event) => {
+    const rect = host.getBoundingClientRect();
+    pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top, active: true };
+    wake();
+  }, { passive: true });
+
+  if ('ResizeObserver' in window) {
+    let resizeFrame = 0;
+    new ResizeObserver(() => {
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; rebuild(); });
+    }).observe(host);
+  } else {
+    window.addEventListener('resize', rebuild);
+  }
+
+  rebuild();
+}
+
+/* ======================================================================== */
+/* Plates — photography reduced to a dither, revealed under the cursor      */
+/* ======================================================================== */
 
 const GLYPH_SYMBOLS = ' .·:;+*#%@▓∷⌁';
 const plateState = new WeakMap();
@@ -76,13 +303,6 @@ function drawGlyphs(state) {
   state.drawnAt = `${width}x${height}`;
 }
 
-function pointAt(state, clientX, clientY, element) {
-  const rect = element.getBoundingClientRect();
-  element.style.setProperty('--mx', `${clientX - rect.left}px`);
-  element.style.setProperty('--my', `${clientY - rect.top}px`);
-  state.hasPoint = true;
-}
-
 function activatePlate(element) {
   const state = plateState.get(element);
   if (!state) return;
@@ -97,7 +317,7 @@ function activatePlate(element) {
 
 function hydratePlate(element, entry) {
   if (plateState.has(element)) return;
-  const glyphGrid = glyphManifest?.[entry.slug] ? decodeGlyphs(glyphManifest[entry.slug]) : null;
+  const grid = glyphManifest?.[entry.slug] ? decodeGlyphs(glyphManifest[entry.slug]) : null;
 
   const art = document.createElement('span');
   art.className = 'plate__art';
@@ -119,23 +339,30 @@ function hydratePlate(element, entry) {
   element.prepend(art, photo);
   element.insertBefore(canvas, tag || null);
 
-  const state = { canvas, grid: glyphGrid, colors: entry.colors, drawnAt: '', hasPoint: false };
+  const state = { canvas, grid, colors: entry.colors, drawnAt: '', hasPoint: false };
   plateState.set(element, state);
+
+  const point = (event) => {
+    const rect = element.getBoundingClientRect();
+    element.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+    element.style.setProperty('--my', `${event.clientY - rect.top}px`);
+    state.hasPoint = true;
+  };
 
   element.addEventListener('pointerenter', (event) => {
     if (event.pointerType === 'touch') return;
-    pointAt(state, event.clientX, event.clientY, element);
+    point(event);
     activatePlate(element);
   });
   element.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch') return;
-    pointAt(state, event.clientX, event.clientY, element);
+    point(event);
     if (!element.classList.contains('is-live')) activatePlate(element);
   }, { passive: true });
   element.addEventListener('pointerleave', () => element.classList.remove('is-live'));
   element.addEventListener('pointerdown', (event) => {
     if (event.pointerType !== 'touch') return;
-    pointAt(state, event.clientX, event.clientY, element);
+    point(event);
     activatePlate(element);
   });
   element.addEventListener('pointerup', (event) => {
@@ -150,25 +377,21 @@ const plateObserver = 'IntersectionObserver' in window
   ? new IntersectionObserver((entries, observer) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
-      const slug = entry.target.dataset.plate;
-      const item = plateManifest?.get(slug);
+      const item = plateManifest?.get(entry.target.dataset.plate);
       if (item) hydratePlate(entry.target, item);
       observer.unobserve(entry.target);
     }
-  }, { root: document.querySelector('.deck'), rootMargin: '0px 600px 0px 600px', threshold: 0.01 })
+  }, { root: document.querySelector('.deck'), rootMargin: '0px 800px 0px 800px', threshold: 0.01 })
   : null;
 
 function registerPlate(element) {
   if (!element.classList.contains('plate')) element.classList.add('plate');
-  if (!element.dataset.alt) element.dataset.alt = element.querySelector('.plate-tag')?.textContent?.trim() || '';
   if (plateObserver) plateObserver.observe(element);
   else {
     const item = plateManifest?.get(element.dataset.plate);
     if (item) hydratePlate(element, item);
   }
 }
-
-/* ------------------------------------------------------------------ wall -- */
 
 const WALL_PLATES = [
   'chamber-02', 'crowd-01', 'cloud-01', 'statue-01', 'paper-02', 'bloom-02',
@@ -195,16 +418,21 @@ function buildWall() {
   wall.querySelectorAll('[data-plate]').forEach(registerPlate);
 }
 
-/* ------------------------------------------------------------------ deck -- */
+/* ======================================================================== */
+/* Deck — Lenis smooth horizontal scroll, snapping, keys, drag, links       */
+/* ======================================================================== */
 
 function setupDeck(deck) {
-  const panels = [...deck.querySelectorAll(':scope > section')];
+  const track = deck.querySelector('.deck-track') || deck;
+  const panels = [...track.querySelectorAll(':scope > section')];
   if (panels.length < 2) return;
 
   const labelOf = (panel, index) => panel.dataset.label
     || panel.getAttribute('aria-label')
     || panel.querySelector('h1, h2')?.textContent.replace(/\s+/g, ' ').trim()
     || `Section ${index + 1}`;
+
+  /* ------------------------------------------------------------ scrubber */
 
   const scrubber = document.createElement('nav');
   scrubber.className = 'scrubber';
@@ -231,9 +459,33 @@ function setupDeck(deck) {
   });
   document.body.append(scrubber);
 
-  const progressBar = document.querySelector('.scroll-progress span');
+  /* -------------------------------------------------------------- lenis */
 
-  /* -------------------------------------------------------------- geometry */
+  const Lenis = window.Lenis;
+  const lenis = Lenis ? new Lenis({
+    wrapper: deck,
+    content: track,
+    orientation: 'horizontal',
+    gestureOrientation: 'both',
+    lerp: 0.085,
+    wheelMultiplier: 1,
+    touchMultiplier: 1.8,
+    smoothWheel: true,
+    syncTouch: true,
+    syncTouchLerp: 0.075,
+    autoRaf: false,
+  }) : null;
+
+  if (lenis) {
+    const raf = (time) => {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+    deck.classList.add('has-lenis');
+  }
+
+  /* ----------------------------------------------------------- geometry */
 
   const maxScroll = () => Math.max(0, deck.scrollWidth - deck.clientWidth);
   const panelLeft = (index) => clamp(panels[index].offsetLeft, 0, maxScroll());
@@ -248,15 +500,8 @@ function setupDeck(deck) {
   };
 
   let active = 0;
-  let current = deck.scrollLeft;
-  let target = current;
-  let frame = 0;
-  let dragging = null;
-  let suppressClick = false;
-
-  function paintProgress() {
-    if (progressBar) progressBar.style.setProperty('--progress', (maxScroll() ? current / maxScroll() : 0).toFixed(4));
-  }
+  let suppressSnap = false;
+  let snapTimer = 0;
 
   function update(index) {
     active = index;
@@ -264,106 +509,82 @@ function setupDeck(deck) {
     counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(panels.length).padStart(2, '0')}`;
     previous.disabled = index === 0;
     next.disabled = index === panels.length - 1;
+    scrubber.toggleAttribute('data-hidden', index === 0);
     tickButtons.forEach((button, i) => {
       if (i === index) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
     });
-    panels.forEach((panel, i) => panel.classList.toggle('is-current', i === index));
   }
 
-  function syncActive() {
-    const nearest = nearestIndex(current);
-    if (nearest !== active) update(nearest);
-    paintProgress();
-  }
-
-  function tick() {
-    frame = 0;
-    const distance = target - current;
-    if (Math.abs(distance) < 0.75) {
-      current = target;
-      deck.scrollLeft = current;
-      syncActive();
-      return;
+  function scrollToPosition(position, immediate = false) {
+    const destination = clamp(position, 0, maxScroll());
+    if (lenis) {
+      lenis.scrollTo(destination, { immediate, duration: immediate ? 0 : 1.15, force: true });
+    } else {
+      deck.scrollTo({ left: destination, behavior: immediate ? 'auto' : 'smooth' });
     }
-    current += distance * 0.16;
-    deck.scrollLeft = current;
-    syncActive();
-    frame = requestAnimationFrame(tick);
   }
 
-  function pump() {
-    if (!frame && !prefersReducedMotion) frame = requestAnimationFrame(tick);
+  function go(index, immediate = false) {
+    scrollToPosition(panelLeft(clamp(Math.round(index), 0, panels.length - 1)), immediate);
   }
 
-  function halt() {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
+  function snapToNearest() {
+    if (suppressSnap) return;
+    const nearest = nearestIndex(deck.scrollLeft);
+    const target = panelLeft(nearest);
+    if (Math.abs(target - deck.scrollLeft) > 1.5) scrollToPosition(target);
   }
 
-  function go(index, instant = false) {
-    const destination = clamp(Math.round(index), 0, panels.length - 1);
-    target = panelLeft(destination);
-    if (instant || prefersReducedMotion) {
-      halt();
-      current = target;
-      deck.scrollLeft = target;
-      syncActive();
-      return;
-    }
-    pump();
+  /* -------------------------------------------------------------- wheel */
+
+  if (!lenis) {
+    // Fallback: one gesture always moves exactly one chapter.
+    let gesture = null;
+    window.addEventListener('wheel', (event) => {
+      if (event.ctrlKey || event.metaKey) return;
+      const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (!raw) return;
+      event.preventDefault();
+      const direction = Math.sign(raw);
+      const now = performance.now();
+      const fresh = !gesture || now - gesture.last > 180 || direction !== gesture.direction;
+      if (fresh) {
+        gesture = { last: now, direction, steps: 1, excess: 0 };
+        go(nearestIndex(deck.scrollLeft) + direction);
+        return;
+      }
+      gesture.last = now;
+      gesture.excess += Math.abs(raw) * (event.deltaMode === 0 ? 1 : 16);
+      if (gesture.steps < 3 && gesture.excess >= clamp(deck.clientWidth * 0.16, 90, 260)) {
+        gesture.excess = 0;
+        gesture.steps += 1;
+        go(nearestIndex(deck.scrollLeft) + direction);
+      }
+    }, { passive: false });
   }
 
-  /* ----------------------------------------------------------------- wheel */
+  /* --------------------------------------------------------------- drag */
 
-  // One wheel gesture always moves at least one chapter, whatever the device
-  // reports: a line-based mouse wheel, a pixel trackpad flick or a page scroll.
-  let gesture = null;
-  window.addEventListener('wheel', (event) => {
-    if (event.ctrlKey || event.metaKey) return;
-    const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    if (!raw) return;
-    event.preventDefault();
-    const direction = Math.sign(raw);
-    const now = performance.now();
-    const fresh = !gesture || now - gesture.last > 180 || direction !== gesture.direction;
-    if (fresh) gesture = { last: now, direction, steps: 0, excess: 0 };
-    gesture.last = now;
-
-    if (fresh) {
-      go(nearestIndex(target) + direction);
-      gesture.steps = 1;
-      return;
-    }
-
-    gesture.excess += Math.abs(raw) * (event.deltaMode === 0 ? 1 : 16);
-    const threshold = clamp(deck.clientWidth * 0.16, 90, 260);
-    if (gesture.steps < 3 && gesture.excess >= threshold) {
-      gesture.excess = 0;
-      gesture.steps += 1;
-      go(nearestIndex(target) + direction);
-    }
-  }, { passive: false });
-
-  /* ------------------------------------------------------------------ drag */
+  let dragging = null;
+  let suppressClick = false;
 
   deck.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (lenis && event.pointerType !== 'mouse') return; // Lenis owns touch
     if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    halt();
-    current = deck.scrollLeft;
-    target = current;
-    paintProgress();
     dragging = {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      from: current,
+      from: deck.scrollLeft,
       axis: null,
       moved: false,
-      samples: [{ t: event.timeStamp, x: current }],
+      samples: [{ t: event.timeStamp, x: deck.scrollLeft }],
     };
     suppressClick = false;
+    suppressSnap = true;
+    window.clearTimeout(snapTimer);
   });
 
   deck.addEventListener('pointermove', (event) => {
@@ -374,7 +595,11 @@ function setupDeck(deck) {
     if (!dragging.axis) {
       if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
       dragging.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
-      if (dragging.axis === 'y' && event.pointerType === 'mouse') { dragging = null; return; }
+      if (dragging.axis === 'y' && event.pointerType === 'mouse') {
+        dragging = null;
+        suppressSnap = false;
+        return;
+      }
       if (dragging.axis === 'x') {
         dragging.moved = true;
         deck.classList.add('is-grabbing');
@@ -385,14 +610,10 @@ function setupDeck(deck) {
 
     event.preventDefault();
     const position = clamp(dragging.from - dx, 0, maxScroll());
-    current = position;
-    target = position;
-    deck.scrollLeft = position;
+    scrollToPosition(position, true);
     dragging.samples.push({ t: event.timeStamp, x: position });
     if (dragging.samples.length > 8) dragging.samples.shift();
     if (Math.abs(dx) > 8) suppressClick = true;
-    paintProgress();
-    syncActive();
   }, { passive: false });
 
   function finishDrag(event) {
@@ -404,9 +625,10 @@ function setupDeck(deck) {
     if (drag.axis === 'y') {
       const dy = event.clientY - drag.y;
       go(nearestIndex(drag.from) + (Math.abs(dy) > 44 ? (dy < 0 ? 1 : -1) : 0));
+      suppressSnap = false;
       return;
     }
-    if (!drag.moved) return;
+    if (!drag.moved) { suppressSnap = false; return; }
 
     const recent = drag.samples.filter((sample) => event.timeStamp - sample.t < 130);
     let velocity = 0;
@@ -417,7 +639,7 @@ function setupDeck(deck) {
     }
 
     const origin = nearestIndex(drag.from);
-    const projected = (current - drag.from) + velocity * 210;
+    const projected = (deck.scrollLeft - drag.from) + velocity * 210;
     const threshold = deck.clientWidth * 0.12;
     let destination = origin;
     if (Math.abs(projected) > threshold) {
@@ -425,6 +647,7 @@ function setupDeck(deck) {
       destination = origin + Math.sign(projected) * screens;
     }
     go(destination);
+    suppressSnap = false;
     window.setTimeout(() => { suppressClick = false; }, 0);
   }
 
@@ -438,12 +661,12 @@ function setupDeck(deck) {
     suppressClick = false;
   }, { capture: true });
 
-  /* ------------------------------------------------------------------ keys */
+  /* --------------------------------------------------------------- keys */
 
   window.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    const index = nearestIndex(target);
+    const index = nearestIndex(deck.scrollLeft);
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowDown':
@@ -501,24 +724,22 @@ function setupDeck(deck) {
   /* --------------------------------------------------------- housekeeping */
 
   deck.addEventListener('scroll', () => {
-    if (frame || dragging) { paintProgress(); return; }
-    if (Math.abs(deck.scrollLeft - target) > 1) {
-      current = target = deck.scrollLeft;
-      syncActive();
-    } else {
-      paintProgress();
-    }
+    const nearest = nearestIndex(deck.scrollLeft);
+    if (nearest !== active) update(nearest);
+    window.clearTimeout(snapTimer);
+    if (suppressSnap) return;
+    snapTimer = window.setTimeout(snapToNearest, 240);
   }, { passive: true });
+
+  previous.addEventListener('click', () => go(nearestIndex(deck.scrollLeft) - 1));
+  next.addEventListener('click', () => go(nearestIndex(deck.scrollLeft) + 1));
 
   let resizeFrame = 0;
   window.addEventListener('resize', () => {
     if (resizeFrame) cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(() => {
       resizeFrame = 0;
-      halt();
-      current = target = panelLeft(active);
-      deck.scrollLeft = current;
-      paintProgress();
+      scrollToPosition(panelLeft(active), true);
       document.querySelectorAll('[data-plate]').forEach((element) => {
         const state = plateState.get(element);
         if (state) state.drawnAt = '';
@@ -526,23 +747,23 @@ function setupDeck(deck) {
     });
   });
 
-  previous.addEventListener('click', () => go(nearestIndex(target) - 1));
-  next.addEventListener('click', () => go(nearestIndex(target) + 1));
-
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   update(0);
   const initial = indexFromHash(location.hash);
   if (initial > 0) {
     update(initial);
-    current = target = panelLeft(initial);
-    deck.scrollLeft = current;
+    scrollToPosition(panelLeft(initial), true);
   }
-  paintProgress();
 }
 
-/* ------------------------------------------------------------------- boot -- */
+/* ======================================================================== */
+/* Boot                                                                     */
+/* ======================================================================== */
 
 async function boot() {
+  const field = document.querySelector('.field');
+  if (field) mountField(field, field.closest('section'));
+
   await loadPlateData();
   document.querySelectorAll('[data-plate]').forEach(registerPlate);
   buildWall();

@@ -8,6 +8,7 @@
   <title>iProf, rethought — MaxLananas</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <script src="/assets/vendor/lenis.min.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -42,24 +43,28 @@
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></symbol>
 </svg>
 
-  <header class="topbar">
-    <a class="wordmark" href="/" aria-label="MaxLananas, back to the start">
-      <span class="wordmark-mark" aria-hidden="true">m.</span>
-      <span class="wordmark-name">MaxLananas</span>
-    </a>
-    <nav class="top-links" aria-label="Main navigation">
-      <a href="/#work"><span class="top-links-index">01</span>Work</a>
-      <a href="/#archive"><span class="top-links-index">02</span>Archive</a>
-      <a href="/#about"><span class="top-links-index">03</span>About</a>
-      <a href="/#contact"><span class="top-links-index">04</span>Contact<svg class="icon icon--sm" aria-hidden="true"><use href="#i-external-link"></use></svg></a>
-    </nav>
-    <span class="availability"><i></i> Independent design study</span>
-    <div class="scroll-progress" aria-hidden="true"><span></span></div>
-  </header>
 
   <main class="deck" tabindex="0" aria-label="iProf case study. Move sideways through the chapters.">
+    <div class="deck-track">
 
     <section class="panel panel--case-open" data-label="Case" aria-labelledby="case-title">
+      <header class="case-top">
+      <a class="brand" href="/" aria-label="MaxLananas, back to the start">
+        <svg class="brand-glyph" viewBox="0 0 14 10" aria-hidden="true">
+          <rect x="0" y="0" width="4" height="2"/><rect x="6" y="0" width="2" height="2"/>
+          <rect x="0" y="3" width="2" height="4"/><rect x="4" y="3" width="4" height="4"/>
+          <rect x="10" y="3" width="2" height="2"/><rect x="12" y="5" width="2" height="5"/>
+          <rect x="2" y="8" width="2" height="2"/><rect x="6" y="8" width="4" height="2"/>
+        </svg>
+        <span class="brand-name">MaxLananas<br><em>Designer &amp; developer</em></span>
+      </a>
+      <nav class="hero-nav" aria-label="Main navigation">
+        <a href="/#work">Work</a>
+        <a href="/#archive">Archive</a>
+        <a href="/#about">About</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      </header>
       <div class="panel-meta">
         <span>Selected project <span class="meta-divider">/</span> 2026</span>
         <span>Independent concept study</span>
@@ -144,6 +149,7 @@
       </footer>
     </section>
 
+    </div>
   </main>
 </body>
 </html>

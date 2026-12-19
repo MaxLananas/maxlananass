@@ -3,7 +3,8 @@
 A horizontal editorial portfolio. The page is one continuous row of chapters of
 different widths, on a paper canvas: an index, a set of notes, selected work,
 a plate archive, about and contact. Nothing scrolls vertically — the wheel, a drag,
-the arrow keys, the swipe and the bottom scrubber all move you sideways.
+the arrow keys, the swipe and the bottom scrubber all move you sideways, eased by
+[Lenis](https://github.com/darkroomengineering/lenis).
 
 ## What is in here
 
@@ -14,9 +15,14 @@ the arrow keys, the swipe and the bottom scrubber all move you sideways.
 - **Pixel icons** — every icon is an inline SVG `<symbol>`, taken from
   [Pixelarticons](https://pixelarticons.com) (MIT, © Gerrit Halfmann). No icon font,
   no Font Awesome, one shared sprite per page.
-- **One scroll engine** — `app.js` eases towards whole panels (soft snapping), converts
-  every wheel gesture into at least one chapter whatever the device reports, supports
-  1:1 dragging with momentum, keyboard, the scrubber and in-page links.
+- **The dithered field** — the index is a solid black pixel mass traced cell by cell
+  from the reference layout (`FIELD_ROWS` in `app.js`, 41 × 26). Every cell carries a
+  registration tick, and cells near the pointer detach into independently animated
+  pixels over an indigo glow. The canvas only redraws while something moves.
+- **Lenis** — horizontal smooth scroll (`assets/vendor/lenis.min.js`, MIT) drives the
+  deck; `app.js` adds soft snapping, 1:1 dragging with momentum, keyboard, the scrubber
+  and in-page links on top. If `window.Lenis` is missing, a one-gesture-per-chapter
+  fallback takes over.
 
 ## Run locally
 
@@ -30,12 +36,14 @@ npm run dev     # builds the plates, serves 0.0.0.0:4173
 ## Build and validate
 
 ```sh
-npm run build   # regenerate the dithered plates from assets/plates/source
-npm run check   # syntax check the server, the client and the plate builder
+npm run build   # regenerate the dithered plates + copy the Lenis bundle
+npm run check   # syntax check the server, the client and the build scripts
 ```
 
 The build needs `sharp` and `@opendisplay/epaper-dithering`; both are build-time only,
-nothing ships to the browser except static files.
+nothing ships to the browser except static files. `npm run vendor:build` copies the
+Lenis UMD bundle from `node_modules` into `assets/vendor/lenis.min.js`, which is
+committed so the site works from a bare checkout.
 
 ## Adding or changing a plate
 

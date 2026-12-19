@@ -11,6 +11,7 @@
   <title>MaxLananas — Designer & Developer</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
+  <script src="/assets/vendor/lenis.min.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -45,59 +46,34 @@
 <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z"/></symbol>
 </svg>
 
-  <header class="topbar">
-    <a class="wordmark" href="#top" aria-label="MaxLananas, back to the start">
-      <span class="wordmark-mark" aria-hidden="true">m.</span>
-      <span class="wordmark-name">MaxLananas</span>
-    </a>
-    <nav class="top-links" aria-label="Main navigation">
-      <a href="#work"><span class="top-links-index">01</span>Work</a>
-      <a href="#archive"><span class="top-links-index">02</span>Archive</a>
-      <a href="#about"><span class="top-links-index">03</span>About</a>
-      <a href="https://discord.gg/pnJhKuU2QK" target="_blank" rel="noreferrer"><span class="top-links-index">04</span>Contact<svg class="icon icon--sm" aria-hidden="true"><use href="#i-external-link"></use></svg></a>
-    </nav>
-    <span class="availability"><i></i> Open for selected projects</span>
-    <div class="scroll-progress" aria-hidden="true"><span></span></div>
-  </header>
 
   <main id="top" class="deck" tabindex="0" aria-label="Portfolio. Move sideways with the wheel, a drag, the arrow keys or the scrubber.">
+    <div class="deck-track">
 
-    <!-- 01 — intro ------------------------------------------------------- -->
+    <!-- 01 — index -->
     <section class="panel panel--intro" data-label="Index" aria-labelledby="intro-title">
-      <div class="panel-meta">
-        <span>Portfolio <span class="meta-divider">/</span> 2026 <span class="meta-divider">/</span> Vol. 04</span>
-        <span class="location"><span class="location-dot"></span> Guadeloupe — working everywhere</span>
-      </div>
+      <canvas class="field" aria-hidden="true"></canvas>
 
-      <div class="intro-body">
-        <div class="intro-copy">
-          <p class="eyebrow"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sparkle"></use></svg> Independent designer &amp; developer</p>
-          <h1 id="intro-title">MaxLananas makes <span class="rotating-word">considered</span><br>digital things, one<br>detail at a time.</h1>
-          <p class="intro-lede">Interfaces, tools and small worlds. I work where clarity meets a bit of play — the kind of detail you only notice because it feels right.</p>
-          <div class="intro-actions">
-            <a class="button" href="#work">See selected work <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></a>
-            <a class="text-link" href="#about">A little about me <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a>
-          </div>
-        </div>
+      <a class="brand" href="#top" aria-label="MaxLananas, back to the start">
+        <svg class="brand-glyph" viewBox="0 0 14 10" aria-hidden="true">
+          <rect x="0" y="0" width="4" height="2"/><rect x="6" y="0" width="2" height="2"/>
+          <rect x="0" y="3" width="2" height="4"/><rect x="4" y="3" width="4" height="4"/>
+          <rect x="10" y="3" width="2" height="2"/><rect x="12" y="5" width="2" height="5"/>
+          <rect x="2" y="8" width="2" height="2"/><rect x="6" y="8" width="4" height="2"/>
+        </svg>
+        <span class="brand-name">MaxLananas<br><em>Designer &amp; developer</em></span>
+      </a>
 
-        <div class="plate-stack" aria-hidden="false">
-          <figure class="plate plate--hero-main" data-plate="storm-03" data-fit="cover">
-            <figcaption class="plate-tag"><span>PL. 01</span> Storm shelf</figcaption>
-          </figure>
-          <figure class="plate plate--hero-a" data-plate="statue-03" data-fit="cover">
-            <figcaption class="plate-tag"><span>PL. 02</span> Study</figcaption>
-          </figure>
-          <figure class="plate plate--hero-b" data-plate="keys-02" data-fit="cover">
-            <figcaption class="plate-tag"><span>PL. 03</span> Keyboard</figcaption>
-          </figure>
-          <p class="plate-stack-note">Hover a plate — the print resolves back into the photograph.</p>
-        </div>
-      </div>
+      <nav class="hero-nav" aria-label="Main navigation">
+        <a href="#work">Work</a>
+        <a href="#archive">Archive</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
 
-      <div class="panel-foot">
-        <span>Designing &amp; building on the internet since 2019</span>
-        <span class="scroll-cue"><svg class="icon" aria-hidden="true"><use href="#i-mouse"></use></svg> Scroll, drag or swipe sideways</span>
-      </div>
+      <h1 class="hero-title" id="intro-title">Making things<br>that feel right.</h1>
+
+      <p class="hero-note">Helping small teams and curious people work out how a product should look, behave — and feel a tiny bit better.</p>
     </section>
 
     <!-- 02 — statement --------------------------------------------------- -->
@@ -268,6 +244,7 @@
       </footer>
     </section>
 
+    </div>
   </main>
 </body>
 </html>
