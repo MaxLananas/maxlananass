@@ -43,8 +43,20 @@
 
     <section class="notes-page" id="notes" aria-labelledby="notes-title">
       <div class="dither-bridge" aria-hidden="true">
-        <span class="bridge-grain"></span>
-        <span class="bridge-caption">From a thought to a thing</span>
+        <svg class="bridge-art" viewBox="0 0 1600 320" preserveAspectRatio="none" shape-rendering="crispEdges" focusable="false">
+          <defs>
+            <pattern id="bridge-grain" width="12" height="12" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r=".55" fill="#b9b9ad" fill-opacity=".22"/>
+            </pattern>
+          </defs>
+          <rect width="1600" height="320" fill="#f2f1ec"/>
+          <path d="M0 0H1600V112H1400V128H1200V144H1000V160H800V176H600V192H400V208H200V224H0Z" fill="#10110f"/>
+          <path d="M0 0H1600V112H1400V128H1200V144H1000V160H800V176H600V192H400V208H200V224H0Z" fill="url(#bridge-grain)"/>
+          <rect x="760" y="176" width="40" height="32" fill="#0739d5"/>
+          <rect x="800" y="176" width="40" height="32" fill="#9afa83"/>
+          <rect x="840" y="176" width="40" height="32" fill="#0739d5"/>
+          <rect x="880" y="176" width="40" height="32" fill="#9afa83"/>
+        </svg>
       </div>
 
       <header class="notes-header">
