@@ -55,9 +55,12 @@ const FIELD_ROWS = [
 ];
 
 const FIELD_COLS = FIELD_ROWS[0].length;
+const INK = '#111109';
+const PAPER = '#f4f3ee';
 
 function mountField(canvas, host) {
   const context = canvas.getContext('2d');
+  const layer = document.createElement('canvas');
   const random = mulberry32(20260419);
 
   let width = 0;
@@ -74,6 +77,7 @@ function mountField(canvas, host) {
   let pointer = { x: -1, y: -1, active: false };
   let frame = 0;
   let busy = false;
+  let hasHeat = false;
   const started = performance.now();
 
   function isFilled(col, row) {
@@ -108,66 +112,87 @@ function mountField(canvas, host) {
         bob[index] = 0.6 + random() * 0.8;
       }
     }
+
+    drawLayer();
     paint(performance.now());
+  }
+
+  /* The still mass — solid cells and registration ticks — is drawn once into an
+     offscreen canvas; every frame only the pixels near the pointer are redrawn. */
+  function drawLayer() {
+    layer.width = canvas.width;
+    layer.height = canvas.height;
+    const context2d = layer.getContext('2d');
+    context2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+    context2d.clearRect(0, 0, width, height);
+
+    context2d.fillStyle = INK;
+    for (let row = 0; row < rows; row += 1) {
+      const y = row * cell;
+      for (let col = 0; col < cols; col += 1) {
+        if (filled[row * cols + col]) context2d.fillRect(col * cell, y, cell, cell);
+      }
+    }
+
+    for (let row = 0; row <= rows; row += 1) {
+      for (let col = 0; col <= cols; col += 1) {
+        const onBlack = filled[clamp(row, 0, rows - 1) * cols + clamp(col, 0, cols - 1)] === 1;
+        context2d.fillStyle = onBlack ? 'rgba(244, 243, 238, 0.22)' : 'rgba(17, 17, 9, 0.13)';
+        context2d.fillRect(col * cell - 1.5, row * cell - 1.5, 3, 3);
+      }
+    }
   }
 
   function paint(now) {
     const time = now - started;
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(layer, 0, 0);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
-    context.clearRect(0, 0, width, height);
 
-    const radius = cell * 4.2;
-
+    // Indigo halo, screened over the mass exactly like the reference capture.
     if (pointer.active) {
-      const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, radius * 1.25);
-      glow.addColorStop(0, 'rgba(43, 28, 255, 0.26)');
-      glow.addColorStop(0.5, 'rgba(43, 28, 255, 0.09)');
-      glow.addColorStop(1, 'rgba(43, 28, 255, 0)');
+      const radius = cell * 4.6;
+      const glow = context.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, radius);
+      glow.addColorStop(0, 'rgba(58, 40, 255, 0.92)');
+      glow.addColorStop(0.28, 'rgba(48, 32, 226, 0.42)');
+      glow.addColorStop(0.62, 'rgba(38, 26, 190, 0.16)');
+      glow.addColorStop(1, 'rgba(30, 20, 160, 0)');
+      context.save();
+      context.globalCompositeOperation = 'screen';
       context.fillStyle = glow;
-      context.fillRect(pointer.x - radius * 1.4, pointer.y - radius * 1.4, radius * 2.8, radius * 2.8);
+      context.fillRect(pointer.x - radius, pointer.y - radius, radius * 2, radius * 2);
+      context.restore();
     }
 
-    // Solid mass: neighbouring cells touch, exactly like the reference.
-    for (let row = 0; row < rows; row += 1) {
-      const y = row * cell;
-      for (let col = 0; col < cols; col += 1) {
-        const index = row * cols + col;
-        if (!filled[index]) continue;
-        const h = heat[index];
-        const x = col * cell;
-
-        if (h > 0.02) {
-          const level = Math.min(1, h);
-          const shimmer = Math.sin(time * 0.007 * bob[index] + seeds[index]) * 0.5 + 0.5;
-          let color;
-          if (!prefersReducedMotion && level > 0.4 && shimmer > 0.74) {
-            color = '#f4f3ee'; // the pixel blinks out of the mass
-          } else {
-            color = `rgb(${Math.round(16 + 28 * level)},${Math.round(16 + 18 * level)},${Math.round(14 + 188 * level)})`;
-          }
-          const inset = Math.round(level * cell * 0.16);
-          context.fillStyle = color;
-          context.fillRect(x + inset, y + inset, cell - inset * 2, cell - inset * 2);
-        } else {
-          context.fillStyle = '#111109';
+    // Pixels near the pointer detach from the mass and animate on their own.
+    if (pointer.active || hasHeat) {
+      const radius = cell * 4.6;
+      for (let row = 0; row < rows; row += 1) {
+        const y = row * cell;
+        for (let col = 0; col < cols; col += 1) {
+          const index = row * cols + col;
+          if (!filled[index]) continue;
+          const level = heat[index];
+          if (level < 0.03) continue;
+          const x = col * cell;
+          const shimmer = Math.sin(time * 0.0062 * bob[index] + seeds[index]) * 0.5 + 0.5;
+          const blink = !prefersReducedMotion && level > 0.35 && shimmer > 0.76;
+          const inset = Math.round(level * cell * 0.17);
+          context.fillStyle = PAPER;
           context.fillRect(x, y, cell, cell);
+          if (blink) continue;
+          const mix = Math.min(1, level);
+          context.fillStyle = `rgb(${Math.round(17 + 26 * mix)},${Math.round(17 + 12 * mix)},${Math.round(9 + 196 * mix)})`;
+          context.fillRect(x + inset, y + inset, cell - inset * 2, cell - inset * 2);
         }
-      }
-    }
-
-    // Registration ticks at every grid corner, light on black, dark on paper.
-    for (let row = 0; row <= rows; row += 1) {
-      for (let col = 0; col <= cols; col += 1) {
-        const onBlack = filled[clamp(row, 0, rows - 1) * cols + clamp(col, 0, cols - 1)] === 1;
-        context.fillStyle = onBlack ? 'rgba(244, 243, 238, 0.22)' : 'rgba(17, 17, 9, 0.13)';
-        context.fillRect(col * cell - 1.5, row * cell - 1.5, 3, 3);
       }
     }
 
     if (pointer.active) {
       const col = Math.floor(pointer.x / cell);
       const row = Math.floor(pointer.y / cell);
-      context.strokeStyle = 'rgba(43, 28, 255, 0.75)';
+      context.strokeStyle = 'rgba(64, 44, 255, 0.8)';
       context.lineWidth = 1;
       context.strokeRect(col * cell + 0.5, row * cell + 0.5, cell - 1, cell - 1);
     }
@@ -198,6 +223,7 @@ function mountField(canvas, host) {
   function loop(now) {
     frame = 0;
     const energy = updateHeat();
+    hasHeat = energy > 0.02;
     paint(now);
     if (!prefersReducedMotion && (pointer.active || energy > 0.05)) {
       frame = requestAnimationFrame(loop);
