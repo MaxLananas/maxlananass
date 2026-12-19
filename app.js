@@ -372,6 +372,7 @@ const STORIES = [
 const notesList = document.querySelector('.notes-list');
 const preview = document.querySelector('.cursor-preview');
 const previewPhoto = document.querySelector('.cursor-preview__photo');
+const previewDither = document.querySelector('.cursor-preview__dither');
 const previewCaption = document.querySelector('.cursor-preview__caption span');
 const articleDialog = document.querySelector('.article-dialog');
 const articleShell = document.querySelector('.article-shell');
@@ -381,49 +382,26 @@ let activeTrigger = null;
 let storyTransitioning = false;
 let previewFrame = 0;
 let previewTarget = { x: 0, y: 0 };
+const PREVIEW_ROTATIONS = [-2.8, 1.8, -1.4, 2.5, -2, 1.25, -1.8];
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 }
 
 function buildRows() {
-  const rotations = [-2.8, 1.8, -1.4, 2.5, -2, 1.25, -1.8];
-  STORIES.forEach((story, index) => {
+  STORIES.forEach((story) => {
     const button = document.createElement('button');
     button.className = 'note-row';
     button.type = 'button';
     button.dataset.story = story.id;
-    button.style.setProperty('--card-rotation', `${rotations[index]}deg`);
-    button.setAttribute('aria-label', `Open ${story.verb ? `Make it ${story.verb} — ` : ''}${story.title}`);
-
-    const artwork = document.createElement('span');
-    artwork.className = 'note-row__artwork';
-    artwork.setAttribute('aria-hidden', 'true');
-    const image = document.createElement('img');
-    image.className = 'note-row__photo';
-    image.src = story.photo;
-    image.alt = '';
-    image.loading = index < 2 ? 'eager' : 'lazy';
-    image.decoding = 'async';
-    const dither = document.createElement('img');
-    dither.className = 'note-row__dither';
-    dither.src = story.photo.replace('-cover.webp', '-dither.png');
-    dither.alt = '';
-    dither.loading = index < 2 ? 'eager' : 'lazy';
-    const artworkLabel = document.createElement('span');
-    artworkLabel.className = 'note-row__art-label';
-    artworkLabel.textContent = 'Original visual study';
-    artwork.append(image, dither, artworkLabel);
+    button.setAttribute('aria-label', `Open ${story.title}`);
 
     const main = document.createElement('span');
     main.className = 'note-row__main';
-    const prefix = document.createElement('span');
-    prefix.className = 'note-row__prefix';
-    prefix.textContent = story.verb ? 'Make it' : 'Explore';
     const title = document.createElement('span');
     title.className = 'note-row__title';
-    title.textContent = story.verb || story.title;
-    main.append(prefix, title);
+    title.textContent = story.title;
+    main.append(title);
 
     const side = document.createElement('span');
     side.className = 'note-row__side';
@@ -432,9 +410,6 @@ function buildRows() {
     summary.textContent = story.summary;
     const meta = document.createElement('span');
     meta.className = 'note-row__meta';
-    const project = document.createElement('span');
-    project.className = 'note-row__project';
-    project.textContent = story.title;
     const type = document.createElement('span');
     type.className = 'note-row__category';
     type.textContent = `${story.category} · ${story.year}`;
@@ -445,10 +420,18 @@ function buildRows() {
     icon.src = '/assets/icons/arrow-up-right.svg';
     icon.alt = '';
     arrow.append(icon);
-    meta.append(project, type, arrow);
+    meta.append(type, arrow);
     side.append(summary, meta);
-    button.append(artwork, main, side);
 
+    const mobileFigure = document.createElement('span');
+    mobileFigure.className = 'note-row__mobile-image';
+    mobileFigure.setAttribute('aria-hidden', 'true');
+    const mobileImage = document.createElement('img');
+    mobileImage.src = story.photo;
+    mobileImage.alt = '';
+    mobileImage.loading = 'lazy';
+    mobileFigure.append(mobileImage);
+    button.append(main, side, mobileFigure);
     button.addEventListener('pointerenter', (event) => {
       if (event.pointerType === 'touch') return;
       showPreview(story, event.clientX, event.clientY);
@@ -460,15 +443,17 @@ function buildRows() {
     button.addEventListener('pointerleave', hidePreview);
     button.addEventListener('focus', () => {
       previewPhoto.src = story.photo;
+      previewDither.src = story.photo.replace('-cover.webp', '-dither.png');
       previewCaption.textContent = story.title;
     });
     button.addEventListener('click', () => openStory(story, button));
     notesList.append(button);
   });
 }
-
 function showPreview(story, x, y) {
+  preview.style.setProperty('--preview-rotation', `${PREVIEW_ROTATIONS[STORIES.indexOf(story)]}deg`);
   previewPhoto.src = story.photo;
+  previewDither.src = story.photo.replace('-cover.webp', '-dither.png');
   previewCaption.textContent = story.title;
   preview.classList.add('is-visible');
   movePreview(x, y);
@@ -533,8 +518,9 @@ function addTransitionImage(source, fromRect, toRect, reverse = false) {
 
 async function openStory(story, trigger) {
   if (articleDialog.open) return;
-  const artworkRect = trigger.querySelector('.note-row__artwork')?.getBoundingClientRect();
-  const origin = artworkRect?.width ? artworkRect : trigger.getBoundingClientRect();
+  const previewRect = preview.classList.contains('is-visible') ? preview.getBoundingClientRect() : null;
+  const mobileThumb = trigger.querySelector('.note-row__mobile-image')?.getBoundingClientRect();
+  const origin = previewRect?.width ? previewRect : (mobileThumb?.width ? mobileThumb : trigger.getBoundingClientRect());
   activeStory = story;
   activeTrigger = trigger;
   storyTransitioning = true;
@@ -585,37 +571,27 @@ articleDialog.addEventListener('click', (event) => {
   }
 });
 
-/* Horizontal Lenis: vertical mouse-wheel gestures are intentionally mapped to
-   the X axis; touch and trackpads keep their natural horizontal direction. */
-let horizontalLenis = null;
+/* Keep the document's natural vertical list and let Lenis smooth the ride. */
 if (!prefersReducedMotion && window.Lenis) {
-  horizontalLenis = new window.Lenis({
-    orientation: 'horizontal',
-    gestureOrientation: 'both',
+  new window.Lenis({
+    orientation: 'vertical',
+    gestureOrientation: 'vertical',
     syncTouch: true,
     smoothWheel: true,
     wheelMultiplier: 0.9,
-    touchMultiplier: 1,
-    lerp: 0.085,
+    lerp: 0.09,
     anchors: true,
     autoRaf: true,
     respectReducedMotion: true,
   });
-} else if (prefersReducedMotion) {
-  window.addEventListener('wheel', (event) => {
-    if (articleDialog.open || event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
-    event.preventDefault();
-    window.scrollBy({ left: event.deltaY, behavior: 'instant' });
-  }, { passive: false });
 }
 
-/* The four existing home links become a centered capsule after horizontal
-   travel, retaining the original navigation without adding another top bar. */
+/* Existing navigation becomes a centered capsule after leaving the intro. */
 const heroNav = document.querySelector('.hero-nav');
 const heroPanel = document.querySelector('.panel--intro');
 let dockFrame = 0;
 function syncNavigationDock() {
-  const docked = window.scrollX > Math.max(72, window.innerWidth * .3);
+  const docked = window.scrollY > Math.max(72, window.innerHeight * .3);
   heroNav.classList.toggle('is-docked', docked);
   heroPanel.classList.toggle('has-docked-nav', docked);
 }
@@ -628,27 +604,6 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 window.addEventListener('resize', syncNavigationDock);
 syncNavigationDock();
-
-const scrollPosition = document.querySelector('.scroll-position');
-function syncScrollControls() {
-  const limit = Math.max(1, document.documentElement.scrollWidth - window.innerWidth);
-  const progress = clamp(window.scrollX / limit, 0, 1);
-  scrollPosition.style.setProperty('--scroll-progress', `${progress * 100}%`);
-  scrollPosition.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
-  document.querySelector('[data-scroll-prev]').disabled = window.scrollX < 2;
-  document.querySelector('[data-scroll-next]').disabled = window.scrollX >= limit - 2;
-}
-function scrollHorizontally(direction) {
-  const amount = Math.max(280, window.innerWidth * 0.78) * direction;
-  const target = clamp(window.scrollX + amount, 0, document.documentElement.scrollWidth - window.innerWidth);
-  if (horizontalLenis) horizontalLenis.scrollTo(target, { duration: 1.05 });
-  else window.scrollTo({ left: target, behavior: prefersReducedMotion ? 'instant' : 'smooth' });
-}
-document.querySelector('[data-scroll-prev]').addEventListener('click', () => scrollHorizontally(-1));
-document.querySelector('[data-scroll-next]').addEventListener('click', () => scrollHorizontally(1));
-window.addEventListener('scroll', syncScrollControls, { passive: true });
-window.addEventListener('resize', syncScrollControls);
-syncScrollControls();
 
 buildRows();
 const field = document.querySelector('.field');
