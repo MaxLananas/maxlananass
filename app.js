@@ -56,12 +56,9 @@ const BAYER4 = [
   15, 7, 13, 5,
 ];
 
-/* A wider character palette for the light: Braille, math marks, ornaments and
-   print-like blocks. Each glyph is revealed softly so the black mass remains
-   continuous instead of snapping between whole bright and dark tiles. */
-const FIELD_GLYPHS = [
-  '·', '˙', '⠂', '⠄', '⠆', '⠇', '∴', '⁖', '⋮', '✳', '░', '▒',
-];
+/* A familiar monochrome dithering ramp: punctuation through dense ASCII
+   marks, then the classic shaded blocks. Glyphs fade in softly over the mass. */
+const FIELD_GLYPHS = ' .:-=+*#%@░▒▓█';
 
 function mountField(canvas, host) {
   const context = canvas.getContext('2d');
