@@ -1,6 +1,5 @@
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-const normalizePath = (path) => path.replace(/\/index\.html?$/i, '/').replace(/\/+$/, '') || '/';
 
 /* ======================================================================== */
 /* The dithered field                                                        */
@@ -287,448 +286,310 @@ function mountField(canvas, host) {
 }
 
 /* ======================================================================== */
-/* Plates — photography reduced to a dither, revealed under the cursor      */
+/* Notes — image-led index, cursor preview, and fullscreen editorial stories */
 /* ======================================================================== */
 
-const plateState = new WeakMap();
-let plateManifest = null;
-let plateReady = null;
-
-async function loadPlateData() {
-  plateReady ||= fetch('/assets/plates/manifest.json').then((response) => response.json())
-    .then((manifest) => {
-      plateManifest = new Map(manifest.map((entry) => [entry.slug, entry]));
-      return plateManifest;
-    }).catch((error) => {
-    console.warn('Plate artwork unavailable.', error);
-    return new Map();
-  });
-  return plateReady;
-}
-
-function activatePlate(element) {
-  const state = plateState.get(element);
-  if (!state) return;
-  if (!state.hasPoint) {
-    element.style.setProperty('--mx', '50%');
-    element.style.setProperty('--my', '50%');
-  }
-  element.classList.add('is-live');
-}
-
-function hydratePlate(element, entry) {
-  if (plateState.has(element)) return;
-  const art = document.createElement('span');
-  art.className = 'plate__art';
-  art.style.setProperty('--art', `url('/assets/plates/${entry.dither.src}')`);
-
-  const photo = document.createElement('img');
-  photo.className = 'plate__photo';
-  photo.src = `/assets/plates/${entry.photo.src}`;
-  photo.alt = entry.alt;
-  photo.loading = 'lazy';
-  photo.decoding = 'async';
-  photo.draggable = false;
-
-  element.prepend(art, photo);
-
-  const state = { hasPoint: false };
-  plateState.set(element, state);
-
-  const point = (event) => {
-    const rect = element.getBoundingClientRect();
-    element.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-    element.style.setProperty('--my', `${event.clientY - rect.top}px`);
-    state.hasPoint = true;
-  };
-
-  element.addEventListener('pointerenter', (event) => {
-    if (event.pointerType === 'touch') return;
-    point(event);
-    activatePlate(element);
-  });
-  element.addEventListener('pointermove', (event) => {
-    if (event.pointerType === 'touch') return;
-    point(event);
-    if (!element.classList.contains('is-live')) activatePlate(element);
-  }, { passive: true });
-  element.addEventListener('pointerleave', () => element.classList.remove('is-live'));
-  element.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'touch') return;
-    point(event);
-    activatePlate(element);
-  });
-  element.addEventListener('pointerup', (event) => {
-    if (event.pointerType !== 'touch') return;
-    window.setTimeout(() => element.classList.remove('is-live'), 1400);
-  });
-  element.addEventListener('focus', () => activatePlate(element));
-  element.addEventListener('blur', () => element.classList.remove('is-live'));
-}
-
-const plateObserver = 'IntersectionObserver' in window
-  ? new IntersectionObserver((entries, observer) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const item = plateManifest?.get(entry.target.dataset.plate);
-      if (item) hydratePlate(entry.target, item);
-      observer.unobserve(entry.target);
-    }
-  }, { root: document.querySelector('.deck'), rootMargin: '0px 800px 0px 800px', threshold: 0.01 })
-  : null;
-
-function registerPlate(element) {
-  if (!element.classList.contains('plate')) element.classList.add('plate');
-  if (plateObserver) plateObserver.observe(element);
-  else {
-    const item = plateManifest?.get(element.dataset.plate);
-    if (item) hydratePlate(element, item);
-  }
-}
-
-const WALL_PLATES = [
-  'chamber-02', 'crowd-01', 'cloud-01', 'statue-01', 'paper-02', 'bloom-02',
-  'cloud-02', 'chamber-03', 'crowd-02', 'statue-02', 'keys-03', 'storm-02',
-  'cloud-03', 'crowd-03', 'paper-03', 'statue-05', 'bloom-03', 'keys-04',
+const PRESS_LINKS = [
+  { label: '« C’est impossible d’étudier dans ces conditions »', outlet: 'Libération', url: 'https://www.liberation.fr/societe/education/cest-impossible-detudier-dans-ces-conditions-aux-antilles-les-lyceens-rejoignent-la-contestation-20261006_2BRFUJ5Z75FYJE25GXAFSYETO4/' },
+  { label: 'Les cours reprennent, les revendications persistent', outlet: 'Outre-mer La 1ère', url: 'https://la1ere.franceinfo.fr/guadeloupe/mobilisation-lyceenne-en-guadeloupe-les-cours-reprennent-mais-les-revendications-persistent-1747383.html' },
+  { label: 'Des situations diverses dans les établissements', outlet: 'Outre-mer La 1ère', url: 'https://la1ere.franceinfo.fr/guadeloupe/mobilisation-lyceenne-en-guadeloupe-des-situations-diverses-entre-defile-tensions-fermetures-et-reprise-des-cours-1746141.html' },
+  { label: 'Le mouvement gagne du terrain en Guadeloupe', outlet: 'France-Antilles', url: 'https://www.guadeloupe.franceantilles.fr/actualite/education/mobilisation-lyceenne-le-mouvement-gagne-du-terrain-en-guadeloupe-1095184.php' },
+  { label: 'Plusieurs établissements bloqués', outlet: 'RCI', url: 'https://rci.fm/guadeloupe/infos/Education/Mobilisation-lyceenne-en-Guadeloupe-plusieurs-etablissements-bloques-des-centaines' },
+  { label: 'La colère des lycéens entendue par le recteur', outlet: 'Ouest-France', url: 'https://www.ouest-france.fr/education/la-chaleur-dans-les-classes-les-sargasses-qui-rendent-malade-le-recteur-de-guadeloupe-face-a-la-colere-des-lyceens-531a209c-c464-11f1-b3a8-1120a69ac78a' },
+  { label: 'Mobilisation et soutien des enseignants', outlet: 'ETV', url: 'https://www.etv.gp/tv/guadeloupe-mobilisation-lyceenne-en-guadeloupe-entre-tensions-et-soutien-des-enseignants/' },
 ];
 
-function buildWall() {
-  const wall = document.querySelector('[data-plate-wall]');
-  if (!wall || wall.childElementCount) return;
-  WALL_PLATES.forEach((slug, index) => {
-    const entry = plateManifest?.get(slug);
-    const figure = document.createElement('figure');
-    figure.className = 'plate';
-    figure.dataset.plate = slug;
-    figure.tabIndex = 0;
-    figure.setAttribute('role', 'img');
-    const caption = document.createElement('figcaption');
-    caption.className = 'plate-tag';
-    caption.innerHTML = `<span>${String(index + 1).padStart(2, '0')}</span>${entry?.alt ?? slug}`;
-    figure.append(caption);
-    wall.append(figure);
-  });
-  wall.querySelectorAll('[data-plate]').forEach(registerPlate);
+const STORIES = [
+  {
+    id: 'fawe-bim', verb: 'fast.', title: 'FAWE-BIM', summary: 'WorldEdit and FastAsyncWorldEdit, rebuilt for Fabric.', category: 'Open source · Minecraft', year: '2026',
+    photo: 'assets/notes/fawe-bim.svg',
+    deck: 'A familiar set of world-editing tools, rethought as a standalone Fabric mod — for builders who want to spend less time waiting and more time making.',
+    sections: [
+      { label: 'The idea', heading: 'Editing worlds, without the wait.', paragraphs: ['I wanted the fast, flexible editing workflow I knew from WorldEdit and FastAsyncWorldEdit to live directly in a Fabric mod — without a plugin loader, and without asking every player on a server to install a client mod.', 'FAWE-BIM is my independent reimplementation of that command set. It supports singleplayer and dedicated servers, and vanilla clients can join a modded server. It is not affiliated with or endorsed by either upstream project.'] },
+      { label: 'Under the hood', heading: 'Make the heavy work lighter.', paragraphs: ['Large edits are buffered by chunk and written in batches instead of becoming a long chain of individual world updates. The project includes selections, brushes, schematics, undo history and a broad command set.', 'The current project documentation describes 255 upstream command names and 300 registered forms across slash variants. Those counts describe the implementation, not a claim of affiliation with the original projects.'] },
+      { label: 'Explore', heading: 'Built in the open.', paragraphs: ['FAWE-BIM is published under GPL-3.0. The source, compatibility notes and current release details live with the project.'], links: [ { label: 'Open on Modrinth', url: 'https://modrinth.com/mod/fawe-bim' }, { label: 'Browse the source', url: 'https://github.com/MaxLananas/FAWE-ButInMods' } ] },
+    ],
+  },
+  {
+    id: 'student-mobilisation', verb: 'beautiful.', title: 'La voix des élèves', summary: 'Ce que représenter les élèves m’a appris sur l’écoute et l’action.', category: 'Vie lycéenne · Guadeloupe', year: '2026', lang: 'fr',
+    photo: 'assets/notes/student-voice.svg',
+    deck: 'Le récit d’une mobilisation vécue de l’intérieur : porter les préoccupations des élèves jusqu’aux personnes capables d’agir.',
+    sections: [
+      { label: 'Le départ', heading: 'Tout est parti du quotidien.', paragraphs: ['J’ai pris part à la mobilisation lycéenne en Guadeloupe comme représentant des élèves. Les préoccupations étaient concrètes : des salles trop chaudes, des bâtiments et des sanitaires à améliorer, des enseignants absents, des emplois du temps difficiles et le sentiment que les besoins du quotidien n’étaient pas entendus. Pour notre communauté scolaire, il s’agissait de faire entendre la voix de près de 900 élèves.', 'J’ai compris que représenter les autres, ce n’est pas parler à leur place. C’est écouter, repérer ce qui revient, puis formuler clairement ce qui attend encore une réponse.'] },
+      { label: 'L’expérience', heading: 'Comprendre comment une institution répond.', paragraphs: ['J’ai dû apprendre à identifier les bons interlocuteurs, à comprendre comment une demande circule dans l’administration et à rédiger un courriel clair, auquel on peut donner suite. J’ai appris à organiser les informations, suivre les réponses, préparer une rencontre et exposer un problème sans oublier les personnes concernées.', 'J’ai aussi dû lire plus attentivement les règles et le cadre légal : les droits des élèves, ce qu’une institution peut décider et ce qui doit se négocier. Je ne pensais pas acquérir ces compétences au milieu d’une mobilisation scolaire.', 'Avec d’autres représentants lycéens, j’ai été reçu par Ary Chalus, président de Région, le recteur Gabriele Fioni et Earvin Pascal Sainsily. Le site de la mairie de Sainte-Anne indique que ce dernier est adjoint au maire, délégué notamment à la jeunesse et à la prévention de la délinquance. Cette rencontre n’a pas tout réglé ; elle a rendu les prochaines étapes plus difficiles à ignorer.'], links: [ { label: 'Nomination du recteur · Journal officiel', url: 'https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000051690275' }, { label: 'Earvin Sainsily · Ville de Sainte-Anne', url: 'https://www.ville-sainteanne.fr/la-mairie/le-conseil-municipal/les-elus/les-adjoints/article/earvin-pascal-sainsily' }, { label: 'Des représentants lycéens reçus · Outre-mer La 1ère', url: 'https://la1ere.franceinfo.fr/guadeloupe/video-mobilisation-lyceenne-en-guadeloupe-plusieurs-etablissements-bloques-des-centaines-1745415.html' } ] },
+      { label: 'Avec le recul', heading: 'S’organiser, c’est prendre soin.', paragraphs: ['Ce que je retiens, ce n’est pas qu’une réunion règle tout. C’est qu’on peut transformer une frustration en quelque chose de lisible : une liste commune, une demande écrite, une délégation, un suivi. L’organisation a donné un chemin à nos préoccupations.', 'Ce texte est mon témoignage personnel. Les liens ci-dessous documentent le contexte de la mobilisation ; ils ne vérifient pas, à eux seuls, mon rôle individuel.'] },
+      { label: 'Il parle de nous', heading: 'La mobilisation dans la presse.', paragraphs: ['Sept articles racontent la mobilisation et les conditions que les élèves décrivaient dans l’archipel.'], sources: PRESS_LINKS, note: 'Témoignage personnel de MaxLananas. Ces articles sont des reportages indépendants ; ils peuvent porter sur des dates, des établissements et des points de vue différents.' },
+    ],
+  },
+  {
+    id: 'gwadloup-alert', verb: 'consistent.', title: 'Gwadloup Alert', summary: 'A citizen reporting project that gives local incidents a place on the map.', category: 'Civic tech · Guadeloupe', year: '2026',
+    photo: 'assets/notes/gwadloup-alert.svg',
+    deck: 'A small local platform built around a simple premise: when people can report what is happening around them, a clearer picture of the territory begins to emerge.',
+    sections: [
+      { label: 'The project', heading: 'Make local information visible.', paragraphs: ['I made Gwadloup Alert as a citizen-reporting map for Guadeloupe. It gives reports a shared place to be seen, instead of leaving each person with an isolated account of what is happening nearby.', 'The project has reached thousands of views, received many reports, and brought partnership enquiries, according to my own project analytics and correspondence. It has also been mentioned by a major Guadeloupean media outlet and by the Buzz’Actu WhatsApp channel. Those audience and press mentions are my account as the creator; I have not yet attached public analytics captures or archived links for every mention.'] },
+      { label: 'The map', heading: 'A changing snapshot, not a permanent score.', paragraphs: ['The public site groups reports by place and category on a map. At the time I checked it for this portfolio, the public dashboard displayed 60 reports. That figure is a dated snapshot of a live service, not a permanent total, and it is separate from the view count I see in my own analytics.', 'Building it made me think about the difference between a signal and a verified fact: a report is useful because it helps people pay attention, but it should not be confused with an official notice or a confirmed investigation.'] },
+      { label: 'Visit', heading: 'Open the live project.', paragraphs: ['Gwadloup Alert is available on the web. The reporting numbers and media mentions above are attributed to my own records; they are not independently audited on this page.'], links: [ { label: 'Open Gwadloup Alert', url: 'https://gwadloup.onrender.com/' } ], note: 'Creator-reported reach and partnership interest. The public dashboard showed 60 reports during the reference check; counts can change.' },
+    ],
+  },
+  {
+    id: 'iprof', verb: 'carefully.', title: 'iProf, rethought', summary: 'An independent concept for a calmer, clearer teacher portal.', category: 'Interface design · Concept study', year: '2026',
+    photo: 'assets/notes/iprof.svg',
+    deck: 'A personal interface-design exploration: how might a complex service feel clearer and more human without losing sight of the many tasks it supports?',
+    sections: [
+      { label: 'The question', heading: 'How might a complex service feel simple?', paragraphs: ['iProf brings together professional information, mobility, documents and communication. This independent concept study explores a calmer structure: a dashboard for what matters now, predictable navigation, and page layouts that leave room to understand the next step.', 'The goal is not to remove complexity by hiding it. It is to make the service’s structure easier to read, and to make the important actions easier to find.'] },
+      { label: 'The approach', heading: 'Less hunting. More understanding.', paragraphs: ['I started with three small principles: group information around a person’s goal rather than an internal system; make the next useful action visible; and keep the interface readable on both desktop and mobile.', 'This is an independent design exploration, not an official service, an affiliated redesign, or a connection to a live account.'] },
+    ],
+  },
+  {
+    id: 'colorflow', verb: 'timeless.', title: 'Colorflow', summary: 'A small creative tool in the Minecraft universe.', category: 'Creative tool · Minecraft', year: '2025',
+    photo: 'assets/notes/colorflow.svg',
+    deck: 'A personal experiment in bringing a creative workflow into a place people already know: a world made of blocks, colour and possibility.',
+    sections: [
+      { label: 'A tool', heading: 'Let the idea stay in focus.', paragraphs: ['Colorflow is a creative tool project for Minecraft. I wanted its identity to feel at home in a playful, block-built world, while keeping the interface itself clear enough to get out of the way.', 'This entry keeps the original portfolio description intentionally concise: a creative tool, made around Minecraft. The project page is the source for its current features and availability.'] },
+      { label: 'Explore', heading: 'Find the project.', paragraphs: ['The project is listed on Modrinth.'], links: [ { label: 'View Colorflow on Modrinth', url: 'https://modrinth.com/mod/colorflow' } ] },
+    ],
+  },
+  {
+    id: 'built-worlds', verb: 'soulful.', title: 'Built worlds', summary: 'A community project, made block by block.', category: 'Minecraft · Community', year: 'Ongoing',
+    photo: 'assets/notes/built-worlds.svg',
+    deck: 'Some digital places are not designed by one person. They grow through shared effort, one careful decision and one block at a time.',
+    sections: [
+      { label: 'The feeling', heading: 'A world belongs to its builders.', paragraphs: ['Built worlds is my note for the collaborative side of Minecraft: the long, patient work of making places together. A single structure is a detail; a shared landscape becomes a record of everyone who helped shape it.', 'The original portfolio points to BuildTheEarth, a community project. This page does not claim an official role or affiliation; it is a reflection on the kind of communal making that keeps bringing me back to the game.'] },
+      { label: 'Explore', heading: 'See the wider project.', paragraphs: ['Learn more about the community at its official website.'], links: [ { label: 'Visit BuildTheEarth', url: 'https://buildtheearth.net/' } ] },
+    ],
+  },
+  {
+    id: 'riptide', verb: '', title: 'Riptide', summary: 'A web experiment that started with a simple question.', category: 'Open source · Web app', year: '2025',
+    photo: 'assets/notes/riptide.svg',
+    deck: 'Make it. Then see what it becomes. Riptide is a small web project from a longer collection of experiments and useful things.',
+    sections: [
+      { label: 'The experiment', heading: 'Begin before you have every answer.', paragraphs: ['Riptide began as a web-app experiment: make a real thing, put it in the world, and let the next question come from using it. The existing portfolio describes it as an open-source web app.', 'Rather than inventing a feature list here, this note points directly to the live project. The idea behind the last line of the list is simple: make it, then keep learning from it.'] },
+      { label: 'Visit', heading: 'See it in context.', paragraphs: ['The link opens the current web project.'], links: [ { label: 'Open the Riptide project', url: 'https://allofmyblocks.onrender.com/' } ] },
+    ],
+  },
+];
+
+const notesList = document.querySelector('.notes-list');
+const preview = document.querySelector('.cursor-preview');
+const previewPhoto = document.querySelector('.cursor-preview__photo');
+const previewCaption = document.querySelector('.cursor-preview__caption span');
+const articleDialog = document.querySelector('.article-dialog');
+const articleShell = document.querySelector('.article-shell');
+const closeButton = document.querySelector('.article-close');
+let activeStory = null;
+let activeTrigger = null;
+let storyTransitioning = false;
+let previewFrame = 0;
+let previewTarget = { x: 0, y: 0 };
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
 }
 
-/* ======================================================================== */
-/* Deck — native horizontal canvas, continuous wheel, navigation, reveals   */
-/* ======================================================================== */
+function buildRows() {
+  STORIES.forEach((story) => {
+    const button = document.createElement('button');
+    button.className = 'note-row';
+    button.type = 'button';
+    button.dataset.story = story.id;
+    button.setAttribute('aria-label', `Open ${story.verb ? `Make it ${story.verb} — ` : ''}${story.title}`);
 
-function setupDeck(deck) {
-  if (!deck) return;
-  const track = deck.querySelector('.deck-track') || deck;
-  const panels = [...track.querySelectorAll(':scope > section')];
-  if (panels.length < 2) return;
+    const main = document.createElement('span');
+    main.className = 'note-row__main';
+    const prefix = document.createElement('span');
+    prefix.className = 'note-row__prefix';
+    prefix.textContent = 'Make it';
+    const title = document.createElement('span');
+    title.className = 'note-row__title';
+    title.textContent = story.verb;
+    main.append(prefix, title);
 
-  const horizontal = () => window.matchMedia('(min-width: 901px)').matches;
-  const axisSize = () => horizontal() ? deck.clientWidth : deck.clientHeight;
-  const position = () => horizontal() ? deck.scrollLeft : deck.scrollTop;
-  const maxScroll = () => Math.max(0, horizontal()
-    ? deck.scrollWidth - deck.clientWidth
-    : deck.scrollHeight - deck.clientHeight);
-  const panelStart = (panel) => horizontal() ? panel.offsetLeft : panel.offsetTop;
-  const panelExtent = (panel) => horizontal() ? panel.offsetWidth : panel.offsetHeight;
-  const labelOf = (panel, index) => panel.dataset.label
-    || panel.getAttribute('aria-label')
-    || panel.querySelector('h1, h2')?.textContent.replace(/\s+/g, ' ').trim()
-    || `Section ${index + 1}`;
-  const indexAt = (scrollPosition) => {
-    const center = scrollPosition + axisSize() * 0.5;
-    let best = 0;
-    let bestDistance = Infinity;
-    panels.forEach((panel, index) => {
-      const start = panelStart(panel);
-      const end = start + panelExtent(panel);
-      const distance = center < start ? start - center : center > end ? center - end : 0;
-      if (distance < bestDistance) { bestDistance = distance; best = index; }
+    const side = document.createElement('span');
+    side.className = 'note-row__side';
+    const summary = document.createElement('span');
+    summary.className = 'note-row__summary';
+    summary.textContent = story.summary;
+    const meta = document.createElement('span');
+    meta.className = 'note-row__meta';
+    const project = document.createElement('span');
+    project.className = 'note-row__project';
+    project.textContent = story.title;
+    const type = document.createElement('span');
+    type.className = 'note-row__category';
+    type.textContent = story.category;
+    const arrow = document.createElement('span');
+    arrow.className = 'note-row__arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '↗';
+    meta.append(project, type, arrow);
+    side.append(summary, meta);
+
+    const mobileFigure = document.createElement('span');
+    mobileFigure.className = 'note-row__mobile-image';
+    mobileFigure.setAttribute('aria-hidden', 'true');
+    const mobileImage = document.createElement('img');
+    mobileImage.src = story.photo;
+    mobileImage.alt = '';
+    mobileImage.loading = 'lazy';
+    mobileFigure.append(mobileImage);
+    button.append(main, side, mobileFigure);
+    button.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'touch') return;
+      showPreview(story, event.clientX, event.clientY);
     });
-    return best;
-  };
-
-  /* A quiet, persistent navigation replaces the old floating slide controls. */
-  const chrome = document.createElement('header');
-  chrome.className = 'site-chrome';
-  chrome.setAttribute('data-hidden', '');
-  chrome.innerHTML = '<a class="site-chrome__brand" href="#top" aria-label="MaxLananas, start">'
-    + '<span class="site-chrome__mark" aria-hidden="true">m.</span><span>MaxLananas</span></a>'
-    + '<nav class="site-chrome__nav" aria-label="Section navigation"></nav>'
-    + '<div class="site-chrome__progress" role="progressbar" aria-label="Page progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>';
-  const siteNav = chrome.querySelector('.site-chrome__nav');
-  const progress = chrome.querySelector('.site-chrome__progress');
-  const progressFill = progress.querySelector('span');
-  const navLinks = panels.map((panel, index) => {
-    const link = document.createElement('a');
-    const target = panel.id || panel.querySelector('[id]')?.id || 'top';
-    link.href = `#${target}`;
-    link.textContent = labelOf(panel, index);
-    link.addEventListener('click', (event) => {
-      event.preventDefault();
-      go(index);
-      if (location.hash !== `#${target}`) history.pushState(null, '', `#${target}`);
+    button.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch') return;
+      movePreview(event.clientX, event.clientY);
+    }, { passive: true });
+    button.addEventListener('pointerleave', hidePreview);
+    button.addEventListener('focus', () => {
+      previewPhoto.src = story.photo;
+      previewCaption.textContent = story.title;
     });
-    siteNav.append(link);
-    return link;
+    button.addEventListener('click', () => openStory(story, button));
+    notesList.append(button);
   });
-  document.body.append(chrome);
-
-  /* Stagger a handful of editorial elements once as each chapter arrives. */
-  const revealSelector = [
-    '.panel-meta', '.statement-copy', '.plate--statement', '.work-head', '.card',
-    '.archive-head', '.wall .plate', '.about-copy', '.plate--portrait',
-    '.contact-body', '.footer', '.case-top', '.case-title', '.case-summary',
-    '.case-detail-body', '.case-next-body',
-  ].join(',');
-  const revealObserver = 'IntersectionObserver' in window
-    ? new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-revealed');
-        observer.unobserve(entry.target);
-      });
-    }, { root: deck, rootMargin: '0px 8% 0px 8%', threshold: 0.08 })
-    : null;
-
-  panels.forEach((panel) => {
-    if (panel.classList.contains('panel--intro')) return;
-    let order = 0;
-    panel.querySelectorAll(revealSelector).forEach((item) => {
-      item.classList.add('reveal-item');
-      item.style.setProperty('--reveal-order', Math.min(order, 8));
-      order += 1;
-      if (revealObserver) revealObserver.observe(item);
-      else item.classList.add('is-revealed');
-    });
-  });
-
-  let active = 0;
-  let wheelTarget = position();
-  let wheelFrame = 0;
-  let updateFrame = 0;
-
-  function update(index = indexAt(position())) {
-    active = index;
-    chrome.toggleAttribute('data-hidden', index === 0);
-    chrome.toggleAttribute('data-dark', panels[index].classList.contains('panel--contact')
-      || panels[index].classList.contains('panel--case-next'));
-    navLinks.forEach((link, itemIndex) => {
-      if (itemIndex === index) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    });
-    const amount = maxScroll() ? clamp(position() / maxScroll(), 0, 1) : 0;
-    progressFill.style.transform = `scaleX(${amount})`;
-    progress.setAttribute('aria-valuenow', String(Math.round(amount * 100)));
-  }
-
-  function scrollToPosition(destination, immediate = false) {
-    if (wheelFrame) cancelAnimationFrame(wheelFrame);
-    wheelFrame = 0;
-    const target = clamp(destination, 0, maxScroll());
-    wheelTarget = target;
-    const behavior = immediate ? 'auto' : 'smooth';
-    if (horizontal()) deck.scrollTo({ left: target, behavior });
-    else deck.scrollTo({ top: target, behavior });
-  }
-
-  function go(index, immediate = false) {
-    const targetIndex = clamp(Math.round(index), 0, panels.length - 1);
-    scrollToPosition(panelStart(panels[targetIndex]), immediate);
-  }
-
-  function setPosition(value) {
-    const target = clamp(value, 0, maxScroll());
-    if (horizontal()) deck.scrollLeft = target;
-    else deck.scrollTop = target;
-  }
-
-  /* Vertical mouse wheels become smooth, continuous horizontal movement on
-     desktop. Trackpads retain their own horizontal delta; touch stays native. */
-  function easeWheel() {
-    const difference = wheelTarget - position();
-    if (Math.abs(difference) < 0.45) {
-      setPosition(wheelTarget);
-      wheelFrame = 0;
-      return;
-    }
-    setPosition(position() + difference * 0.19);
-    wheelFrame = requestAnimationFrame(easeWheel);
-  }
-
-  window.addEventListener('wheel', (event) => {
-    if (!horizontal() || event.ctrlKey || event.metaKey || !maxScroll()) return;
-    const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    if (!raw) return;
-    if (event.target instanceof Element
-      && event.target.closest('input, textarea, select, [contenteditable="true"], [data-native-scroll]')) return;
-    event.preventDefault();
-    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? axisSize() : 1;
-    wheelTarget = clamp((wheelFrame ? wheelTarget : position()) + raw * multiplier, 0, maxScroll());
-    if (!wheelFrame) wheelFrame = requestAnimationFrame(easeWheel);
-  }, { passive: false });
-
-  /* Mouse drag remains direct and predictable. Touch input is left to the
-     browser so native pan, link taps and mobile back gestures keep working. */
-  let dragging = null;
-  let suppressClick = false;
-  deck.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    if (wheelFrame) cancelAnimationFrame(wheelFrame);
-    wheelFrame = 0;
-    dragging = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      from: position(),
-      axis: null,
-      moved: false,
-      samples: [{ time: event.timeStamp, position: position() }],
-    };
-    suppressClick = false;
-  });
-
-  deck.addEventListener('pointermove', (event) => {
-    if (!dragging || dragging.id !== event.pointerId) return;
-    const dx = event.clientX - dragging.x;
-    const dy = event.clientY - dragging.y;
-    if (!dragging.axis) {
-      if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
-      dragging.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
-      if (dragging.axis === 'x') {
-        dragging.moved = true;
-        deck.classList.add('is-grabbing');
-        try { deck.setPointerCapture(event.pointerId); } catch {}
-      } else {
-        dragging = null;
-        return;
-      }
-    }
-    if (dragging.axis !== 'x') return;
-    event.preventDefault();
-    setPosition(dragging.from - dx);
-    dragging.samples.push({ time: event.timeStamp, position: position() });
-    if (dragging.samples.length > 8) dragging.samples.shift();
-    if (Math.abs(dx) > 8) suppressClick = true;
-  }, { passive: false });
-
-  function finishDrag(event) {
-    if (!dragging || dragging.id !== event.pointerId) return;
-    const drag = dragging;
-    dragging = null;
-    deck.classList.remove('is-grabbing');
-    if (!drag.moved) return;
-    const recent = drag.samples.filter((sample) => event.timeStamp - sample.time < 130);
-    if (recent.length > 1) {
-      const first = recent[0];
-      const last = recent[recent.length - 1];
-      const velocity = (last.position - first.position) / Math.max(16, last.time - first.time);
-      if (Math.abs(velocity) > 0.12) scrollToPosition(position() + velocity * 170);
-    }
-    window.setTimeout(() => { suppressClick = false; }, 0);
-  }
-
-  deck.addEventListener('pointerup', finishDrag);
-  deck.addEventListener('pointercancel', finishDrag);
-  deck.addEventListener('lostpointercapture', finishDrag);
-  deck.addEventListener('click', (event) => {
-    if (!suppressClick) return;
-    event.preventDefault();
-    event.stopPropagation();
-    suppressClick = false;
-  }, { capture: true });
-
-  window.addEventListener('keydown', (event) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    const index = indexAt(position());
-    if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(event.key)) {
-      event.preventDefault();
-      go(index + 1);
-    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
-      event.preventDefault();
-      go(index - 1);
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      go(0);
-    } else if (event.key === 'End') {
-      event.preventDefault();
-      go(panels.length - 1);
-    }
-  });
-
-  function indexFromHash(hash) {
-    if (!hash || hash === '#top') return 0;
-    let id;
-    try { id = decodeURIComponent(hash.slice(1)); } catch { return -1; }
-    const panel = panels.find((item) => item.id === id);
-    if (panel) return panels.indexOf(panel);
-    const owner = document.getElementById(id)?.closest('section');
-    return owner && panels.includes(owner) ? panels.indexOf(owner) : -1;
-  }
-
-  document.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
-    if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
-    let url;
-    try { url = new URL(link.getAttribute('href'), location.href); } catch { return; }
-    if (url.origin !== location.origin || normalizePath(url.pathname) !== normalizePath(location.pathname)) return;
-    if (!url.hash) return;
-    const index = indexFromHash(url.hash);
-    if (index < 0) return;
-    event.preventDefault();
-    go(index);
-    if (location.hash !== url.hash) history.pushState(null, '', url.hash);
-  });
-
-  window.addEventListener('popstate', () => {
-    const index = indexFromHash(location.hash);
-    if (index >= 0) go(index);
-  });
-
-  deck.addEventListener('focusin', (event) => {
-    const panel = event.target instanceof Element ? event.target.closest('section') : null;
-    const index = panels.indexOf(panel);
-    if (index >= 0 && index !== active) go(index);
-  });
-
-  deck.addEventListener('scroll', () => {
-    if (updateFrame) return;
-    updateFrame = requestAnimationFrame(() => {
-      updateFrame = 0;
-      update();
-    });
-  }, { passive: true });
-
-  const resize = () => {
-    if (wheelFrame) cancelAnimationFrame(wheelFrame);
-    wheelFrame = 0;
-    requestAnimationFrame(() => {
-      scrollToPosition(panelStart(panels[active]), true);
-      update();
-    });
-  };
-  window.addEventListener('resize', resize);
-  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(track);
-
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  const initial = indexFromHash(location.hash);
-  if (initial > 0) scrollToPosition(panelStart(panels[initial]), true);
-  update(initial > 0 ? initial : 0);
 }
 
-/* ======================================================================== */
-/* Boot                                                                     */
-/* ======================================================================== */
-
-async function boot() {
-  const field = document.querySelector('.field');
-  if (field) mountField(field, field.closest('section'));
-
-  await loadPlateData();
-  document.querySelectorAll('[data-plate]').forEach(registerPlate);
-  buildWall();
-  setupDeck(document.querySelector('.deck'));
+function showPreview(story, x, y) {
+  previewPhoto.src = story.photo;
+  previewCaption.textContent = story.title;
+  preview.classList.add('is-visible');
+  movePreview(x, y);
 }
 
-boot();
+function movePreview(x, y) {
+  previewTarget = { x: x + 28, y: y + 34 };
+  if (!previewFrame) previewFrame = requestAnimationFrame(placePreview);
+}
+
+function placePreview() {
+  previewFrame = 0;
+  const bounds = preview.getBoundingClientRect();
+  const x = Math.min(window.innerWidth - bounds.width / 2 - 12, Math.max(bounds.width / 2 + 12, previewTarget.x));
+  const y = Math.min(window.innerHeight - bounds.height / 2 - 12, Math.max(bounds.height / 2 + 12, previewTarget.y));
+  preview.style.left = `${x}px`;
+  preview.style.top = `${y}px`;
+}
+
+function hidePreview() { preview.classList.remove('is-visible'); }
+
+function linkMarkup(link) {
+  return `<a class="article-link" href="${escapeHTML(link.url)}" target="_blank" rel="noreferrer"><span>${escapeHTML(link.label)}</span><span aria-hidden="true">↗</span></a>`;
+}
+
+function sectionMarkup(section) {
+  const paragraphs = (section.paragraphs || []).map((paragraph) => `<p>${escapeHTML(paragraph)}</p>`).join('');
+  const quote = section.quote ? `<blockquote class="article-pullquote">${escapeHTML(section.quote)}</blockquote>` : '';
+  const links = section.links?.length ? `<div class="article-links">${section.links.map(linkMarkup).join('')}</div>` : '';
+  const sources = section.sources?.length
+    ? `<div class="article-sources">${section.sources.map((source) => `<a href="${escapeHTML(source.url)}" target="_blank" rel="noreferrer"><span>${escapeHTML(source.label)}</span><span>${escapeHTML(source.outlet)} ↗</span></a>`).join('')}</div>`
+    : '';
+  const note = section.note ? `<p class="article-note">${escapeHTML(section.note)}</p>` : '';
+  return `<section class="article-section"><p class="article-section__label">${escapeHTML(section.label)}</p><div class="article-section__content"><h2>${escapeHTML(section.heading)}</h2>${paragraphs}${quote}${links}${sources}${note}</div></section>`;
+}
+
+function renderStory(story) {
+  articleShell.lang = story.lang || 'en';
+  articleShell.classList.remove('is-ready');
+  articleShell.innerHTML = `<header class="article-cover"><img class="article-cover__photo" src="${escapeHTML(story.photo)}" alt="" fetchpriority="high"><span class="article-cover__shade"></span><span class="article-cover__dither"></span><p class="article-cover__caption">${escapeHTML(story.category)} · ${escapeHTML(story.year)}</p><p class="article-art-note">Visual study · not a project screenshot</p><div class="article-cover__headline"><h1>${escapeHTML(story.title)}</h1><p>${escapeHTML(story.deck)}</p></div><span class="article-scroll-cue">Read the note</span></header><div class="article-body"><div class="article-deck"><p class="eyebrow">${story.verb ? `Make it ${escapeHTML(story.verb)}` : 'Make it.'}</p><p>${escapeHTML(story.summary)}</p></div>${story.sections.map(sectionMarkup).join('')}<footer class="article-end"><span>MaxLananas · Guadeloupe</span><a href="#notes" data-close-story>Back to all notes ↗</a></footer></div>`;
+}
+
+function addTransitionImage(source, fromRect, toRect, reverse = false) {
+  if (prefersReducedMotion || !source) return Promise.resolve();
+  const image = document.createElement('img');
+  image.className = 'article-transition';
+  image.src = source;
+  image.alt = '';
+  image.style.left = `${fromRect.left}px`;
+  image.style.top = `${fromRect.top}px`;
+  image.style.width = `${fromRect.width}px`;
+  image.style.height = `${fromRect.height}px`;
+  image.style.borderRadius = reverse ? '0px' : '2px';
+  document.body.append(image);
+  const keyframes = [
+    { left: `${fromRect.left}px`, top: `${fromRect.top}px`, width: `${fromRect.width}px`, height: `${fromRect.height}px`, borderRadius: reverse ? '0px' : '2px' },
+    { left: `${toRect.left}px`, top: `${toRect.top}px`, width: `${toRect.width}px`, height: `${toRect.height}px`, borderRadius: reverse ? '2px' : '0px' },
+  ];
+  const animation = image.animate(keyframes, { duration: 720, easing: 'cubic-bezier(.2,.72,.16,1)', fill: 'forwards' });
+  return animation.finished.catch(() => {}).then(() => image.remove());
+}
+
+async function openStory(story, trigger) {
+  if (articleDialog.open) return;
+  const previewRect = preview.classList.contains('is-visible') ? preview.getBoundingClientRect() : null;
+  const mobileThumb = trigger.querySelector('.note-row__mobile-image')?.getBoundingClientRect();
+  const origin = previewRect?.width ? previewRect : (mobileThumb?.width ? mobileThumb : trigger.getBoundingClientRect());
+  activeStory = story;
+  activeTrigger = trigger;
+  storyTransitioning = true;
+  closeButton.disabled = true;
+  hidePreview();
+  renderStory(story);
+  articleDialog.showModal();
+  articleDialog.scrollTop = 0;
+  document.body.classList.add('is-article-open');
+  closeButton.focus({ preventScroll: true });
+  const cover = articleShell.querySelector('.article-cover');
+  const destination = cover.getBoundingClientRect();
+  await addTransitionImage(story.photo, origin, destination);
+  articleShell.classList.add('is-ready');
+  storyTransitioning = false;
+  closeButton.disabled = false;
+}
+
+async function closeStory(animate = true) {
+  if (!articleDialog.open || storyTransitioning) return;
+  storyTransitioning = true;
+  closeButton.disabled = true;
+  articleDialog.scrollTop = 0;
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  const cover = articleShell.querySelector('.article-cover');
+  const from = cover?.getBoundingClientRect();
+  let to = activeTrigger?.getBoundingClientRect();
+  if (!to || to.bottom < 0 || to.top > window.innerHeight) to = { left: window.innerWidth / 2 - 110, top: window.innerHeight / 2 - 82, width: 220, height: 164 };
+  if (animate && activeStory && from) await addTransitionImage(activeStory.photo, from, to, true);
+  articleDialog.close();
+  document.body.classList.remove('is-article-open');
+  activeTrigger?.focus({ preventScroll: true });
+  activeTrigger = null;
+  activeStory = null;
+  storyTransitioning = false;
+}
+
+closeButton.addEventListener('click', () => closeStory(true));
+articleDialog.addEventListener('cancel', (event) => {
+  event.preventDefault();
+  closeStory(true);
+});
+articleDialog.addEventListener('click', (event) => {
+  if (event.target === articleDialog) closeStory(true);
+  if (event.target instanceof Element && event.target.closest('[data-close-story]')) {
+    event.preventDefault();
+    closeStory(true);
+  }
+});
+
+/* The four existing home links become one centered capsule once you leave the
+   first screen. It is the only navigation chrome: no second top bar appears. */
+const heroNav = document.querySelector('.hero-nav');
+const heroPanel = document.querySelector('.panel--intro');
+let dockFrame = 0;
+function syncNavigationDock() {
+  const docked = window.scrollY > Math.max(72, window.innerHeight * .3);
+  heroNav.classList.toggle('is-docked', docked);
+  heroPanel.classList.toggle('has-docked-nav', docked);
+}
+window.addEventListener('scroll', () => {
+  if (dockFrame) return;
+  dockFrame = requestAnimationFrame(() => {
+    dockFrame = 0;
+    syncNavigationDock();
+  });
+}, { passive: true });
+window.addEventListener('resize', syncNavigationDock);
+syncNavigationDock();
+
+buildRows();
+const field = document.querySelector('.field');
+if (field) mountField(field, field.closest('.panel--intro'));

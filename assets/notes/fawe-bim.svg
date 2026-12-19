@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#b8c9ad"/><stop offset="1" stop-color="#63735c"/></linearGradient><pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0v48" stroke="#233021" stroke-opacity=".22" stroke-width="2"/></pattern><filter id="shadow"><feGaussianBlur stdDeviation="26"/></filter></defs>
+  <path fill="url(#bg)" d="M0 0h1200v900H0z"/><path fill="url(#grid)" d="M0 0h1200v900H0z"/>
+  <ellipse cx="592" cy="720" rx="355" ry="68" fill="#162016" opacity=".35" filter="url(#shadow)"/>
+  <path fill="#364b32" d="m260 585 335-194 347 195-335 194z"/><path fill="#60794f" d="m260 585 335-194v116L260 701z"/><path fill="#283b2c" d="m595 391 347 195v115L595 507z"/>
+  <path fill="#465d3b" d="m340 478 255-148 267 150-255 148z"/><path fill="#78935c" d="m340 478 255-148v73L340 551z"/><path fill="#394c32" d="m595 330 267 150v73L595 403z"/>
+  <path fill="#798e57" d="m420 380 175-101 185 104-185 101z"/><path fill="#9caf6b" d="m420 380 175-101v58L420 438z"/><path fill="#52663f" d="m595 279 185 104v58L595 403z"/>
+  <path fill="#35482f" d="m505 297 90-52 94 53-94 52z"/><path fill="#778e53" d="m505 297 90-52v54l-90 52z"/><path fill="#4a5e3a" d="m595 245 94 53v54l-94-54z"/>
+  <path d="m307 614 286 166m42-194 265 151M390 520v86m41-110v85m262-77v87" stroke="#bac99b" stroke-opacity=".48" stroke-width="3"/>
+  <rect x="54" y="55" width="330" height="174" rx="8" fill="#141811"/><circle cx="78" cy="80" r="5" fill="#d8fa75"/><circle cx="96" cy="80" r="5" fill="#d8fa75" opacity=".4"/><circle cx="114" cy="80" r="5" fill="#d8fa75" opacity=".4"/><path d="M77 117h98m-98 24h224m-224 24h173" stroke="#dae0d1" stroke-opacity=".72" stroke-width="8" stroke-linecap="round"/><text x="77" y="210" fill="#d8fa75" font-family="monospace" font-size="17" letter-spacing="3">//SET · //UNDO · //PASTE</text>
+  <rect x="875" y="64" width="271" height="58" rx="29" fill="#f3f1e8" fill-opacity=".84"/><circle cx="911" cy="93" r="7" fill="#81a43a"/><text x="932" y="100" fill="#1c2118" font-family="monospace" font-size="15" letter-spacing="2">FABRIC WORLD EDIT</text>
+</svg>

@@ -27,10 +27,9 @@ jobs:
         run: npm ci && npm run build && npm run check
       - name: Assemble static site
         run: |
-          mkdir -p dist/projects dist/assets
+          mkdir -p dist/assets
           cp index.html style.css app.js favicon.svg CNAME dist/
           cp -R assets/. dist/assets/
-          cp -R projects/iprof-redesign dist/projects/
           touch dist/.nojekyll
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
