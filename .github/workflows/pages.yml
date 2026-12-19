@@ -23,12 +23,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Verify static site
-        run: node --check server.mjs && node --check app.js && test -s index.html && test -s style.css
+      - name: Install and build the local dithering engine
+        run: npm ci && npm run build && npm run check
+      - name: Assemble static site
+        run: |
+          mkdir -p dist/projects dist/assets
+          cp index.html style.css app.js favicon.svg CNAME dist/
+          cp -R assets/. dist/assets/
+          cp -R projects/iprof-redesign dist/projects/
+          touch dist/.nojekyll
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
