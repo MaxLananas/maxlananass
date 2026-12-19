@@ -40,13 +40,61 @@ h1, h2, h3, p, figure { margin: 0; }
 .hero-scroll i { display: block; width: 38px; height: 1px; background: currentColor; transform-origin: left; transition: transform .3s var(--ease); }
 .hero-scroll:hover i { transform: scaleX(1.4); }
 
-/* A dithered seam carries the dark hero field into the editorial page. */
+/* Pixel seam: a stepped ink-to-paper edge punctuated by vivid pixel tiles. */
 .notes-page { position: relative; overflow: clip; background: var(--paper); }
-.dither-bridge { position: relative; z-index: 1; height: clamp(100px, 16vw, 220px); margin-top: -1px; overflow: hidden; background: var(--ink); isolation: isolate; }
-.dither-bridge::before { content: ""; position: absolute; inset: -7% -3%; background: url('/assets/plates/paper-01-dither.png') center 48% / cover no-repeat; opacity: .78; image-rendering: pixelated; mix-blend-mode: screen; }
-.dither-bridge::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 16% 0%, transparent 0 25%, rgba(20,21,15,.2) 73%), linear-gradient(90deg, transparent 55%, rgba(20,21,15,.76)); }
-.bridge-grain { position: absolute; inset: 0; z-index: 1; opacity: .12; background-image: radial-gradient(rgba(242,241,236,.8) .55px, transparent .7px); background-size: 4px 4px; mix-blend-mode: screen; }
-.bridge-caption { position: absolute; z-index: 2; right: var(--gutter); bottom: 21px; color: rgba(242,241,236,.72); font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.dither-bridge {
+  --tile: clamp(22px, 5vw, 78px);
+  position: relative;
+  z-index: 1;
+  height: clamp(300px, 43vw, 700px);
+  margin-top: -1px;
+  overflow: hidden;
+  background: var(--paper);
+  isolation: isolate;
+}
+.dither-bridge::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background-color: #10110f;
+  background-image:
+    linear-gradient(90deg, transparent calc(26.25% - .5px), rgba(242,241,236,.16) 26.25%, transparent calc(26.25% + .5px)),
+    linear-gradient(0deg, transparent calc(14% - .5px), rgba(242,241,236,.14) 14%, transparent calc(14% + .5px)),
+    radial-gradient(rgba(242,241,236,.17) .55px, transparent .8px);
+  background-size: 100% 100%, 100% 100%, 4px 4px;
+  clip-path: polygon(
+    0 0, 100% 0, 100% 55%, 95% 55%, 95% 43%, 88% 43%, 88% 55%,
+    80% 55%, 80% 54%, 60% 54%, 60% 43%, 59% 43%, 59% 54%,
+    54% 54%, 54% 43%, 49% 43%, 49% 54%, 47% 54%, 47% 43%,
+    35% 43%, 35% 54%, 29% 54%, 29% 32%, 20% 32%,
+    20% 43%, 10% 43%, 10% 32%, 0 32%
+  );
+}
+.bridge-pixels { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.bridge-tile { position: absolute; display: block; width: var(--tile); height: var(--tile); }
+.bridge-tile--blue { background: #0739d5; }
+.bridge-tile--lime { background: #9afa83; }
+.bridge-tile--top-1 { left: 40%; top: 32%; }
+.bridge-tile--top-2 { left: 45%; top: 32%; }
+.bridge-tile--top-3 { left: 50%; top: 32%; }
+.bridge-tile--top-4 { left: 55%; top: 32%; }
+.bridge-tile--mid-1 { left: 0; top: 54%; }
+.bridge-tile--mid-2 { left: 20%; top: 54%; }
+.bridge-tile--mid-3 { left: 25%; top: 54%; }
+.bridge-tile--low-1 { left: 25%; top: 65%; }
+.bridge-tile--low-2 { left: 30%; top: 65%; }
+.bridge-tile--low-3 { left: 35%; top: 65%; }
+.bridge-tile--low-4 { left: 45%; top: 65%; }
+.bridge-tile--low-5 { left: 50%; top: 65%; }
+.bridge-tile--low-6 { left: 55%; top: 65%; }
+.bridge-tile--low-7 { left: 60%; top: 65%; }
+.bridge-tile--low-8 { left: 65%; top: 65%; }
+.bridge-tile--low-9 { left: 70%; top: 65%; }
+.bridge-grain { position: absolute; z-index: 2; inset: 0; pointer-events: none; opacity: .09; background-image: radial-gradient(rgba(20,21,15,.55) .55px, transparent .8px); background-size: 4px 4px; mix-blend-mode: multiply; }
+@media (max-width: 760px) {
+  .dither-bridge { --tile: clamp(22px, 7vw, 34px); height: clamp(280px, 70vw, 390px); }
+}
 .notes-header { position: relative; padding: 20px var(--gutter) clamp(54px, 9vw, 132px); }
 .notes-kicker { display: flex; justify-content: space-between; gap: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--ink-soft); font: 9px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
 .notes-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 31%); align-items: end; column-gap: 6vw; row-gap: 21px; padding: clamp(56px, 9vw, 132px) 0 0; }
