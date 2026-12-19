@@ -5,7 +5,7 @@
 html,body{width:100%;height:100%;overflow:hidden}
 body{overscroll-behavior:none}
 .topbar{position:fixed;z-index:40;inset:0 0 auto;height:var(--header-height);background:rgba(247,247,244,.94);backdrop-filter:blur(12px)}
-main.horizontal-deck{position:relative;display:flex;flex-flow:row nowrap;width:100vw;height:100vh;height:100dvh;margin:0;padding:var(--header-height) 0 0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:none;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pinch-zoom;}
+main.horizontal-deck{position:relative;display:flex;flex-flow:row nowrap;width:100vw;height:100vh;height:100dvh;margin:0;padding:var(--header-height) 0 0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:none;scroll-behavior:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pinch-zoom;}
 main.horizontal-deck::-webkit-scrollbar{display:none}
 main.horizontal-deck>section{position:relative;flex:0 0 100vw;width:100vw;min-width:100vw;height:calc(100vh - var(--header-height));height:calc(100dvh - var(--header-height));min-height:0;max-height:calc(100dvh - var(--header-height));overflow:hidden;scroll-snap-align:none;scroll-snap-stop:normal;padding:clamp(24px,4.2vh,42px) var(--gutter) 38px;}
 main.horizontal-deck>.intro{display:flex;flex-direction:column;justify-content:space-between;min-height:0;padding-top:clamp(24px,4.2vh,42px);}
@@ -116,7 +116,8 @@ main.case-page.horizontal-deck>section:nth-of-type(2)::before{background-positio
 main.case-page.horizontal-deck>section:nth-of-type(3)::before{background-position:80% 22%;opacity:.2}
 main.case-page.horizontal-deck>section:nth-of-type(4)::before{background-position:60% 85%;opacity:.2}
 main.horizontal-deck{cursor:grab}
-main.horizontal-deck.is-grabbing{cursor:grabbing;user-select:none}
+main.horizontal-deck.is-grabbing,main.horizontal-deck.is-grabbing *{cursor:grabbing;user-select:none}
+main.horizontal-deck.is-grabbing a,main.horizontal-deck.is-grabbing button{pointer-events:none}
 @media(max-width:760px){
   main.horizontal-deck>section::before{background-position:52% 80%;opacity:.18}
   main.horizontal-deck>.intro::before,main.case-page.horizontal-deck>section.case-opening::before{background-position:50% 72%;opacity:1}
@@ -194,3 +195,4 @@ main.horizontal-deck>section[data-art]::before{animation:art-drift 42s ease-in-o
 }
 @media(prefers-reduced-motion:reduce){main.horizontal-deck>section[data-art]::before{animation:none}}
 main.horizontal-deck.is-wheel-scrolling{scroll-behavior:auto;scroll-snap-type:none}
+main.horizontal-deck:focus-visible{outline:none}

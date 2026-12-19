@@ -13,14 +13,24 @@ if (word && !prefersReducedMotion) {
   }, 3200);
 }
 
-for (const track of document.querySelectorAll('.horizontal-deck')) {
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+const normalizePath = (path) => path.replace(/\/index\.html?$/i, '/').replace(/\/+$/, '') || '/';
+
+/**
+ * Horizontal deck: the page never scrolls vertically. Panels live in a row and
+ * are reached with the wheel, a drag (mouse, finger, trackpad), the arrow keys
+ * or the scrubber. Every movement eases towards a whole panel, which is the
+ * soft-snapping behaviour those horizontal portfolio sites rely on.
+ */
+function setupHorizontalDeck(track) {
   const panels = [...track.querySelectorAll(':scope > section')];
-  if (panels.length < 2) continue;
+  if (panels.length < 2) return;
 
   const labels = panels.map((panel, index) => {
     const heading = panel.querySelector('h1, h2');
     return panel.getAttribute('aria-label') || heading?.textContent.replace(/\s+/g, ' ').trim() || `Section ${index + 1}`;
   });
+
   const controls = document.createElement('nav');
   controls.className = 'slide-controls';
   controls.setAttribute('aria-label', 'Horizontal section navigation');
@@ -40,11 +50,289 @@ for (const track of document.querySelectorAll('.horizontal-deck')) {
   });
   document.body.append(controls);
 
+  /* ---------------------------------------------------------------- geometry */
+
+  const maxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
+  const panelLeft = (index) => clamp(panels[index].offsetLeft, 0, maxScroll());
+  const nearestIndex = (position) => {
+    let best = 0;
+    let bestDistance = Infinity;
+    panels.forEach((panel, index) => {
+      const distance = Math.abs(panelLeft(index) - position);
+      if (distance < bestDistance) { bestDistance = distance; best = index; }
+    });
+    return best;
+  };
+
   let active = 0;
-  function go(index) {
-    const target = Math.max(0, Math.min(panels.length - 1, index));
-    track.scrollTo({ left: panels[target].offsetLeft, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+  let current = track.scrollLeft;
+  let target = current;
+  let frame = 0;
+  let dragging = null;
+  let suppressClick = false;
+
+  function syncActive() {
+    const nearest = nearestIndex(current);
+    if (nearest !== active) update(nearest);
   }
+
+  function tick() {
+    frame = 0;
+    const distance = target - current;
+    if (Math.abs(distance) < 0.75) {
+      current = target;
+      track.scrollLeft = current;
+      syncActive();
+      return;
+    }
+    current += distance * 0.16;
+    track.scrollLeft = current;
+    syncActive();
+    frame = requestAnimationFrame(tick);
+  }
+
+  function pump() {
+    if (!frame && !prefersReducedMotion) frame = requestAnimationFrame(tick);
+  }
+
+  function halt() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  function go(index, instant = false) {
+    const destination = clamp(Math.round(index), 0, panels.length - 1);
+    target = panelLeft(destination);
+    if (instant || prefersReducedMotion) {
+      halt();
+      current = target;
+      track.scrollLeft = target;
+      syncActive();
+      return;
+    }
+    pump();
+  }
+
+  /* ------------------------------------------------------------------- wheel */
+
+  let wheelAccumulator = 0;
+  let wheelThreshold = 0;
+  let wheelTimeout;
+
+  window.addEventListener('wheel', (event) => {
+    if (event.ctrlKey) return; // pinch-zoom keeps working
+    const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const delta = raw * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? track.clientWidth : 1);
+    if (Math.abs(delta) < 0.4) return;
+    event.preventDefault();
+
+    const base = clamp(track.clientWidth * 0.05, 24, 80);
+    if (!wheelThreshold || Math.sign(wheelAccumulator) !== Math.sign(delta)) wheelThreshold = base;
+    wheelAccumulator += delta;
+
+    let steps = 0;
+    while (Math.abs(wheelAccumulator) >= wheelThreshold && steps < 2) {
+      wheelAccumulator -= Math.sign(wheelAccumulator) * wheelThreshold;
+      go(nearestIndex(target) + Math.sign(delta));
+      wheelThreshold = Math.min(base * 2.6, wheelThreshold * 1.9); // a hard flick should not fly through the deck
+      steps += 1;
+    }
+
+    window.clearTimeout(wheelTimeout);
+    wheelTimeout = window.setTimeout(() => {
+      wheelAccumulator = 0;
+      wheelThreshold = 0;
+    }, 220);
+  }, { passive: false });
+
+  /* -------------------------------------------------------------------- drag */
+
+  track.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    halt();
+    current = track.scrollLeft;
+    target = current;
+    dragging = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      from: current,
+      axis: null,
+      moved: false,
+      samples: [{ t: event.timeStamp, x: current }],
+    };
+    suppressClick = false;
+  });
+
+  function trackDrag(event) {
+    if (!dragging || dragging.id !== event.pointerId) return;
+    const dx = event.clientX - dragging.x;
+    const dy = event.clientY - dragging.y;
+
+    if (!dragging.axis) {
+      if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+      dragging.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      if (dragging.axis === 'y' && event.pointerType === 'mouse') { dragging = null; return; }
+      if (dragging.axis === 'x') {
+        dragging.moved = true;
+        track.classList.add('is-grabbing');
+        try { track.setPointerCapture(event.pointerId); } catch {}
+      }
+    }
+    if (dragging.axis !== 'x') return;
+
+    event.preventDefault();
+    const position = clamp(dragging.from - dx, 0, maxScroll());
+    current = position;
+    target = position;
+    track.scrollLeft = position;
+    dragging.samples.push({ t: event.timeStamp, x: position });
+    if (dragging.samples.length > 8) dragging.samples.shift();
+    if (Math.abs(dx) > 8) suppressClick = true;
+  }
+
+  function finishDrag(event) {
+    if (!dragging || dragging.id !== event.pointerId) return;
+    const drag = dragging;
+    dragging = null;
+    track.classList.remove('is-grabbing');
+
+    if (drag.axis === 'y') {
+      const dy = event.clientY - drag.y;
+      if (Math.abs(dy) > 44) go(nearestIndex(drag.from) + (dy < 0 ? 1 : -1));
+      else go(nearestIndex(drag.from));
+      return;
+    }
+    if (!drag.moved) return;
+
+    const recent = drag.samples.filter((sample) => event.timeStamp - sample.t < 130);
+    let velocity = 0;
+    if (recent.length > 1) {
+      const first = recent[0];
+      const last = recent[recent.length - 1];
+      velocity = (last.x - first.x) / Math.max(16, last.t - first.t);
+    }
+
+    const origin = nearestIndex(drag.from);
+    const projected = (current - drag.from) + velocity * 210;
+    const threshold = track.clientWidth * 0.12;
+    let destination = origin;
+    if (Math.abs(projected) > threshold) {
+      const panelsWide = clamp(Math.round(Math.abs(projected) / track.clientWidth), 1, 2);
+      destination = origin + Math.sign(projected) * panelsWide;
+    }
+    go(destination);
+    window.setTimeout(() => { suppressClick = false; }, 0);
+  }
+
+  track.addEventListener('pointermove', trackDrag, { passive: false });
+  track.addEventListener('pointerup', finishDrag);
+  track.addEventListener('pointercancel', finishDrag);
+  track.addEventListener('lostpointercapture', finishDrag);
+  track.addEventListener('click', (event) => {
+    if (!suppressClick) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressClick = false;
+  }, { capture: true });
+
+  /* ------------------------------------------------------------------ keys */
+
+  window.addEventListener('keydown', (event) => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    const focused = event.target;
+    if (focused instanceof Element && focused.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+    const index = nearestIndex(target);
+    switch (event.key) {
+      case 'ArrowRight':
+      case 'ArrowDown':
+      case 'PageDown':
+        event.preventDefault();
+        go(index + 1);
+        break;
+      case 'ArrowLeft':
+      case 'ArrowUp':
+      case 'PageUp':
+        event.preventDefault();
+        go(index - 1);
+        break;
+      case 'Home':
+        event.preventDefault();
+        go(0);
+        break;
+      case 'End':
+        event.preventDefault();
+        go(panels.length - 1);
+        break;
+      default:
+    }
+  });
+
+  /* ------------------------------------------------- links, hash and focus */
+
+  function indexFromHash(hash) {
+    if (!hash || hash === '#top') return 0;
+    const id = decodeURIComponent(hash.slice(1));
+    const panel = panels.find((item) => item.id === id);
+    if (panel) return panels.indexOf(panel);
+    const owner = document.getElementById(id)?.closest('section');
+    return owner && panels.includes(owner) ? panels.indexOf(owner) : -1;
+  }
+
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+    let url;
+    try { url = new URL(link.getAttribute('href'), location.href); } catch { return; }
+    if (url.origin !== location.origin || normalizePath(url.pathname) !== normalizePath(location.pathname)) return;
+    if (!url.hash) return;
+    const index = indexFromHash(url.hash);
+    if (index < 0) return;
+    event.preventDefault();
+    go(index);
+    if (location.hash !== url.hash) history.pushState(null, '', url.hash);
+  });
+
+  window.addEventListener('popstate', () => {
+    const index = indexFromHash(location.hash);
+    if (index >= 0) go(index);
+  });
+
+  track.addEventListener('focusin', (event) => {
+    const panel = event.target instanceof Element ? event.target.closest('section') : null;
+    const index = panels.indexOf(panel);
+    if (index > 0 && index !== active) go(index);
+  });
+
+  /* ------------------------------------------------------------ housekeeping */
+
+  track.addEventListener('scroll', () => {
+    if (frame || dragging) return;
+    if (Math.abs(track.scrollLeft - target) > 1) {
+      current = target = track.scrollLeft;
+      syncActive();
+    }
+  }, { passive: true });
+
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    if (resizeFrame) cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => {
+      resizeFrame = 0;
+      halt();
+      current = target = panelLeft(active);
+      track.scrollLeft = current;
+    });
+  });
+
+  previous.addEventListener('click', () => go(nearestIndex(target) - 1));
+  next.addEventListener('click', () => go(nearestIndex(target) + 1));
+
+  /* ---------------------------------------------------------------- artwork */
+
   const artUrls = {
     cloud: '/assets/dithered-cloudscape.webp',
     blue: '/assets/dither/blue-sculpture.webp',
@@ -72,12 +360,11 @@ for (const track of document.querySelectorAll('.horizontal-deck')) {
   let ditherEnginePromise;
   const ditherCache = new Map();
   const ditherPending = new Map();
-  let glyphTimer;
 
   function drawGlyphField(index, phase = 0) {
-    const frame = ditherCache.get(index);
-    if (!frame) return;
-    const { result, layer } = frame;
+    const frameData = ditherCache.get(index);
+    if (!frameData) return;
+    const { result, layer } = frameData;
     const canvas = layer.glyphs;
     const width = Math.max(1, Math.round(panels[index].clientWidth));
     const height = Math.max(1, Math.round(panels[index].clientHeight));
@@ -138,8 +425,7 @@ for (const track of document.querySelectorAll('.horizontal-deck')) {
     const layer = layers[index];
     layer.pixels.width = width; layer.pixels.height = height;
     layer.pixels.getContext('2d').putImageData(output, 0, 0);
-    const frame = { result, layer };
-    ditherCache.set(index, frame);
+    ditherCache.set(index, { result, layer });
     drawGlyphField(index, 0);
   }
 
@@ -152,12 +438,6 @@ for (const track of document.querySelectorAll('.horizontal-deck')) {
     ditherPending.set(index, pending);
   }
 
-  function animateGlyphs() {
-    if (!document.hidden && !prefersReducedMotion) drawGlyphField(active, Math.floor(performance.now() / 420));
-    glyphTimer = window.setTimeout(animateGlyphs, 320);
-  }
-  if (!prefersReducedMotion) animateGlyphs();
-
   function update(index) {
     active = index;
     count.textContent = `${String(index + 1).padStart(2, '0')} / ${String(panels.length).padStart(2, '0')}`;
@@ -169,87 +449,24 @@ for (const track of document.querySelectorAll('.horizontal-deck')) {
     });
     activateDither(index);
   }
-  previous.addEventListener('click', () => go(active - 1));
-  next.addEventListener('click', () => go(active + 1));
 
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) if (entry.isIntersecting) update(panels.indexOf(entry.target));
-  }, { root: track, threshold: 0.65 });
-  panels.forEach((panel) => observer.observe(panel));
-  let scrollFrame = 0;
-  track.addEventListener('scroll', () => {
-    if (scrollFrame) return;
-    scrollFrame = requestAnimationFrame(() => {
-      scrollFrame = 0;
-      const nearest = Math.max(0, Math.min(panels.length - 1, Math.round(track.scrollLeft / track.clientWidth)));
-      if (nearest !== active) update(nearest);
-    });
-  }, { passive: true });
-
-  let wheelReset;
-  document.addEventListener('wheel', (event) => {
-    if (event.ctrlKey) return;
-    const eventTrack = event.target instanceof Element ? event.target.closest('.horizontal-deck') : null;
-    const targetTrack = eventTrack || document.querySelector('.horizontal-deck');
-    if (targetTrack !== track) return;
-    const rawDelta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    const delta = rawDelta * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-    if (Math.abs(delta) < .1) return;
-    event.preventDefault();
-    track.classList.add('is-wheel-scrolling');
-    track.scrollLeft += delta * 1.6;
-    window.clearTimeout(wheelReset);
-    wheelReset = window.setTimeout(() => track.classList.remove('is-wheel-scrolling'), 180);
-  }, { capture: true, passive: false });
-
-  let dragStart;
-  track.addEventListener('pointerdown', (event) => {
-    if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('a, button')) return;
-    dragStart = { x: event.clientX, pointerId: event.pointerId };
-    track.setPointerCapture(event.pointerId);
-  });
-  track.addEventListener('pointermove', (event) => {
-    if (!dragStart || dragStart.pointerId !== event.pointerId || Math.abs(event.clientX - dragStart.x) < 6) return;
-    track.classList.add('is-grabbing');
-    event.preventDefault();
-  });
-  function finishDrag(event) {
-    if (!dragStart || dragStart.pointerId !== event.pointerId) return;
-    const distance = event.clientX - dragStart.x;
-    track.classList.remove('is-grabbing');
-    dragStart = null;
-    if (Math.abs(distance) > 38) go(active - Math.sign(distance));
+  let glyphTimer;
+  function animateGlyphs() {
+    if (!document.hidden && !prefersReducedMotion) drawGlyphField(active, Math.floor(performance.now() / 420));
+    glyphTimer = window.setTimeout(animateGlyphs, 420);
   }
-  track.addEventListener('pointerup', finishDrag);
-  track.addEventListener('pointercancel', finishDrag);
+  if (!prefersReducedMotion) animateGlyphs();
 
-  let touchStart;
-  track.addEventListener('touchstart', (event) => {
-    if (event.target.closest('a, button')) { touchStart = null; return; }
-    const touch = event.changedTouches[0];
-    touchStart = { x: touch.clientX, y: touch.clientY };
-  }, { passive: true });
-  track.addEventListener('touchmove', (event) => {
-    if (!touchStart) return;
-    const touch = event.changedTouches[0];
-    if (Math.abs(touch.clientY - touchStart.y) > 12) event.preventDefault();
-  }, { passive: false });
-  track.addEventListener('touchend', (event) => {
-    if (!touchStart) return;
-    const touch = event.changedTouches[0];
-    const deltaY = touch.clientY - touchStart.y;
-    const deltaX = touch.clientX - touchStart.x;
-    touchStart = null;
-    if (Math.abs(deltaY) > 48 && Math.abs(deltaY) > Math.abs(deltaX) * 1.15) go(active - Math.sign(deltaY));
-  }, { passive: true });
-  track.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
+  /* ------------------------------------------------------------------ start */
 
-  track.addEventListener('keydown', (event) => {
-    if (event.target.closest('a, button, input, textarea, select')) return;
-    if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); go(active + 1); }
-    else if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); go(active - 1); }
-    else if (event.key === 'Home') { event.preventDefault(); go(0); }
-    else if (event.key === 'End') { event.preventDefault(); go(panels.length - 1); }
-  });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   update(0);
+  const initial = indexFromHash(location.hash);
+  if (initial > 0) {
+    update(initial);
+    current = target = panelLeft(initial);
+    track.scrollLeft = current;
+  }
 }
+
+document.querySelectorAll('.horizontal-deck').forEach(setupHorizontalDeck);
