@@ -290,60 +290,20 @@ function mountField(canvas, host) {
 /* Plates — photography reduced to a dither, revealed under the cursor      */
 /* ======================================================================== */
 
-const GLYPH_SYMBOLS = ' .·:;+*#%@▓∷⌁';
 const plateState = new WeakMap();
 let plateManifest = null;
-let glyphManifest = null;
 let plateReady = null;
 
 async function loadPlateData() {
-  plateReady ||= Promise.all([
-    fetch('/assets/plates/manifest.json').then((response) => response.json()),
-    fetch('/assets/plates/glyphs.json').then((response) => response.json()),
-  ]).then(([manifest, glyphs]) => {
-    plateManifest = new Map(manifest.map((entry) => [entry.slug, entry]));
-    glyphManifest = glyphs;
-    return plateManifest;
-  }).catch((error) => {
+  plateReady ||= fetch('/assets/plates/manifest.json').then((response) => response.json())
+    .then((manifest) => {
+      plateManifest = new Map(manifest.map((entry) => [entry.slug, entry]));
+      return plateManifest;
+    }).catch((error) => {
     console.warn('Plate artwork unavailable.', error);
     return new Map();
   });
   return plateReady;
-}
-
-function decodeGlyphs(encoded) {
-  const binary = atob(encoded.cells);
-  const cells = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) cells[i] = binary.charCodeAt(i);
-  return { cols: encoded.cols, rows: encoded.rows, cells };
-}
-
-function drawGlyphs(state) {
-  const { canvas, grid, colors } = state;
-  if (!grid) return;
-  const rect = canvas.getBoundingClientRect();
-  const width = Math.max(24, Math.round(rect.width));
-  const height = Math.max(24, Math.round(rect.height));
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(height * dpr);
-  const context = canvas.getContext('2d');
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = colors[3] || '#ffffff';
-  const cellWidth = canvas.width / grid.cols;
-  const cellHeight = canvas.height / grid.rows;
-  context.font = `${Math.max(6, Math.round(cellHeight * .95))}px ui-monospace, monospace`;
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
-  for (let row = 0; row < grid.rows; row += 1) {
-    for (let col = 0; col < grid.cols; col += 1) {
-      const value = grid.cells[row * grid.cols + col];
-      const symbol = GLYPH_SYMBOLS[clamp(Math.round((1 - value / 255) * (GLYPH_SYMBOLS.length - 1)), 0, GLYPH_SYMBOLS.length - 1)];
-      if (symbol === ' ') continue;
-      context.fillText(symbol, (col + .5) * cellWidth, (row + .5) * cellHeight);
-    }
-  }
-  state.drawnAt = `${width}x${height}`;
 }
 
 function activatePlate(element) {
@@ -353,15 +313,11 @@ function activatePlate(element) {
     element.style.setProperty('--mx', '50%');
     element.style.setProperty('--my', '50%');
   }
-  const rect = element.getBoundingClientRect();
-  if (state.drawnAt !== `${Math.round(rect.width)}x${Math.round(rect.height)}`) drawGlyphs(state);
   element.classList.add('is-live');
 }
 
 function hydratePlate(element, entry) {
   if (plateState.has(element)) return;
-  const grid = glyphManifest?.[entry.slug] ? decodeGlyphs(glyphManifest[entry.slug]) : null;
-
   const art = document.createElement('span');
   art.className = 'plate__art';
   art.style.setProperty('--art', `url('/assets/plates/${entry.dither.src}')`);
@@ -374,15 +330,9 @@ function hydratePlate(element, entry) {
   photo.decoding = 'async';
   photo.draggable = false;
 
-  const canvas = document.createElement('canvas');
-  canvas.className = 'plate__glyphs';
-  canvas.setAttribute('aria-hidden', 'true');
-
-  const tag = element.querySelector('.plate-tag');
   element.prepend(art, photo);
-  element.insertBefore(canvas, tag || null);
 
-  const state = { canvas, grid, colors: entry.colors, drawnAt: '', hasPoint: false };
+  const state = { hasPoint: false };
   plateState.set(element, state);
 
   const point = (event) => {
@@ -462,199 +412,201 @@ function buildWall() {
 }
 
 /* ======================================================================== */
-/* Deck — Lenis smooth horizontal scroll, snapping, keys, drag, links       */
+/* Deck — native horizontal canvas, continuous wheel, navigation, reveals   */
 /* ======================================================================== */
 
 function setupDeck(deck) {
+  if (!deck) return;
   const track = deck.querySelector('.deck-track') || deck;
   const panels = [...track.querySelectorAll(':scope > section')];
   if (panels.length < 2) return;
 
+  const horizontal = () => window.matchMedia('(min-width: 901px)').matches;
+  const axisSize = () => horizontal() ? deck.clientWidth : deck.clientHeight;
+  const position = () => horizontal() ? deck.scrollLeft : deck.scrollTop;
+  const maxScroll = () => Math.max(0, horizontal()
+    ? deck.scrollWidth - deck.clientWidth
+    : deck.scrollHeight - deck.clientHeight);
+  const panelStart = (panel) => horizontal() ? panel.offsetLeft : panel.offsetTop;
+  const panelExtent = (panel) => horizontal() ? panel.offsetWidth : panel.offsetHeight;
   const labelOf = (panel, index) => panel.dataset.label
     || panel.getAttribute('aria-label')
     || panel.querySelector('h1, h2')?.textContent.replace(/\s+/g, ' ').trim()
     || `Section ${index + 1}`;
-
-  /* ------------------------------------------------------------ scrubber */
-
-  const scrubber = document.createElement('nav');
-  scrubber.className = 'scrubber';
-  scrubber.setAttribute('aria-label', 'Chapter navigation');
-  scrubber.innerHTML = '<span class="scrubber-label" aria-live="polite"></span>'
-    + '<div class="scrubber-ticks"></div>'
-    + '<span class="scrubber-count" aria-hidden="true"></span>'
-    + '<button class="scrubber-arrow scrubber-prev" type="button" aria-label="Previous chapter"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>'
-    + '<button class="scrubber-arrow scrubber-next" type="button" aria-label="Next chapter"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>';
-  const ticks = scrubber.querySelector('.scrubber-ticks');
-  const label = scrubber.querySelector('.scrubber-label');
-  const counter = scrubber.querySelector('.scrubber-count');
-  const previous = scrubber.querySelector('.scrubber-prev');
-  const next = scrubber.querySelector('.scrubber-next');
-
-  const tickButtons = panels.map((panel, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'scrubber-tick';
-    button.setAttribute('aria-label', `Go to ${labelOf(panel, index)}`);
-    button.addEventListener('click', () => go(index));
-    ticks.append(button);
-    return button;
-  });
-  document.body.append(scrubber);
-
-  /* -------------------------------------------------------------- lenis */
-
-  const Lenis = window.Lenis;
-  const lenis = Lenis ? new Lenis({
-    wrapper: deck,
-    content: track,
-    orientation: 'horizontal',
-    gestureOrientation: 'both',
-    lerp: 0.085,
-    wheelMultiplier: 1,
-    touchMultiplier: 1.8,
-    smoothWheel: true,
-    syncTouch: true,
-    syncTouchLerp: 0.075,
-    autoRaf: false,
-  }) : null;
-
-  if (lenis) {
-    const raf = (time) => {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    };
-    requestAnimationFrame(raf);
-    deck.classList.add('has-lenis');
-  }
-
-  /* ----------------------------------------------------------- geometry */
-
-  const maxScroll = () => Math.max(0, deck.scrollWidth - deck.clientWidth);
-  const panelLeft = (index) => clamp(panels[index].offsetLeft, 0, maxScroll());
-  const nearestIndex = (position) => {
+  const indexAt = (scrollPosition) => {
+    const center = scrollPosition + axisSize() * 0.5;
     let best = 0;
     let bestDistance = Infinity;
     panels.forEach((panel, index) => {
-      const distance = Math.abs(panelLeft(index) - position);
+      const start = panelStart(panel);
+      const end = start + panelExtent(panel);
+      const distance = center < start ? start - center : center > end ? center - end : 0;
       if (distance < bestDistance) { bestDistance = distance; best = index; }
     });
     return best;
   };
 
-  let active = 0;
-  let suppressSnap = false;
-  let snapTimer = 0;
-
-  function update(index) {
-    active = index;
-    label.textContent = labelOf(panels[index], index);
-    counter.textContent = `${String(index + 1).padStart(2, '0')} / ${String(panels.length).padStart(2, '0')}`;
-    previous.disabled = index === 0;
-    next.disabled = index === panels.length - 1;
-    scrubber.toggleAttribute('data-hidden', index === 0);
-    tickButtons.forEach((button, i) => {
-      if (i === index) button.setAttribute('aria-current', 'step');
-      else button.removeAttribute('aria-current');
+  /* A quiet, persistent navigation replaces the old floating slide controls. */
+  const chrome = document.createElement('header');
+  chrome.className = 'site-chrome';
+  chrome.setAttribute('data-hidden', '');
+  chrome.innerHTML = '<a class="site-chrome__brand" href="#top" aria-label="MaxLananas, start">'
+    + '<span class="site-chrome__mark" aria-hidden="true">m.</span><span>MaxLananas</span></a>'
+    + '<nav class="site-chrome__nav" aria-label="Section navigation"></nav>'
+    + '<div class="site-chrome__progress" role="progressbar" aria-label="Page progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>';
+  const siteNav = chrome.querySelector('.site-chrome__nav');
+  const progress = chrome.querySelector('.site-chrome__progress');
+  const progressFill = progress.querySelector('span');
+  const navLinks = panels.map((panel, index) => {
+    const link = document.createElement('a');
+    const target = panel.id || panel.querySelector('[id]')?.id || 'top';
+    link.href = `#${target}`;
+    link.textContent = labelOf(panel, index);
+    link.addEventListener('click', (event) => {
+      event.preventDefault();
+      go(index);
+      if (location.hash !== `#${target}`) history.pushState(null, '', `#${target}`);
     });
+    siteNav.append(link);
+    return link;
+  });
+  document.body.append(chrome);
+
+  /* Stagger a handful of editorial elements once as each chapter arrives. */
+  const revealSelector = [
+    '.panel-meta', '.statement-copy', '.plate--statement', '.work-head', '.card',
+    '.archive-head', '.wall .plate', '.about-copy', '.plate--portrait',
+    '.contact-body', '.footer', '.case-top', '.case-title', '.case-summary',
+    '.case-detail-body', '.case-next-body',
+  ].join(',');
+  const revealObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        observer.unobserve(entry.target);
+      });
+    }, { root: deck, rootMargin: '0px 8% 0px 8%', threshold: 0.08 })
+    : null;
+
+  panels.forEach((panel) => {
+    if (panel.classList.contains('panel--intro')) return;
+    let order = 0;
+    panel.querySelectorAll(revealSelector).forEach((item) => {
+      item.classList.add('reveal-item');
+      item.style.setProperty('--reveal-order', Math.min(order, 8));
+      order += 1;
+      if (revealObserver) revealObserver.observe(item);
+      else item.classList.add('is-revealed');
+    });
+  });
+
+  let active = 0;
+  let wheelTarget = position();
+  let wheelFrame = 0;
+  let updateFrame = 0;
+
+  function update(index = indexAt(position())) {
+    active = index;
+    chrome.toggleAttribute('data-hidden', index === 0);
+    chrome.toggleAttribute('data-dark', panels[index].classList.contains('panel--contact')
+      || panels[index].classList.contains('panel--case-next'));
+    navLinks.forEach((link, itemIndex) => {
+      if (itemIndex === index) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    const amount = maxScroll() ? clamp(position() / maxScroll(), 0, 1) : 0;
+    progressFill.style.transform = `scaleX(${amount})`;
+    progress.setAttribute('aria-valuenow', String(Math.round(amount * 100)));
   }
 
-  function scrollToPosition(position, immediate = false) {
-    const destination = clamp(position, 0, maxScroll());
-    if (lenis) {
-      lenis.scrollTo(destination, { immediate, duration: immediate ? 0 : 1.15, force: true });
-    } else {
-      deck.scrollTo({ left: destination, behavior: immediate ? 'auto' : 'smooth' });
-    }
+  function scrollToPosition(destination, immediate = false) {
+    if (wheelFrame) cancelAnimationFrame(wheelFrame);
+    wheelFrame = 0;
+    const target = clamp(destination, 0, maxScroll());
+    wheelTarget = target;
+    const behavior = immediate ? 'auto' : 'smooth';
+    if (horizontal()) deck.scrollTo({ left: target, behavior });
+    else deck.scrollTo({ top: target, behavior });
   }
 
   function go(index, immediate = false) {
-    scrollToPosition(panelLeft(clamp(Math.round(index), 0, panels.length - 1)), immediate);
+    const targetIndex = clamp(Math.round(index), 0, panels.length - 1);
+    scrollToPosition(panelStart(panels[targetIndex]), immediate);
   }
 
-  function snapToNearest() {
-    if (suppressSnap) return;
-    const nearest = nearestIndex(deck.scrollLeft);
-    const target = panelLeft(nearest);
-    if (Math.abs(target - deck.scrollLeft) > 1.5) scrollToPosition(target);
+  function setPosition(value) {
+    const target = clamp(value, 0, maxScroll());
+    if (horizontal()) deck.scrollLeft = target;
+    else deck.scrollTop = target;
   }
 
-  /* -------------------------------------------------------------- wheel */
-
-  if (!lenis) {
-    // Fallback: one gesture always moves exactly one chapter.
-    let gesture = null;
-    window.addEventListener('wheel', (event) => {
-      if (event.ctrlKey || event.metaKey) return;
-      const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-      if (!raw) return;
-      event.preventDefault();
-      const direction = Math.sign(raw);
-      const now = performance.now();
-      const fresh = !gesture || now - gesture.last > 180 || direction !== gesture.direction;
-      if (fresh) {
-        gesture = { last: now, direction, steps: 1, excess: 0 };
-        go(nearestIndex(deck.scrollLeft) + direction);
-        return;
-      }
-      gesture.last = now;
-      gesture.excess += Math.abs(raw) * (event.deltaMode === 0 ? 1 : 16);
-      if (gesture.steps < 3 && gesture.excess >= clamp(deck.clientWidth * 0.16, 90, 260)) {
-        gesture.excess = 0;
-        gesture.steps += 1;
-        go(nearestIndex(deck.scrollLeft) + direction);
-      }
-    }, { passive: false });
+  /* Vertical mouse wheels become smooth, continuous horizontal movement on
+     desktop. Trackpads retain their own horizontal delta; touch stays native. */
+  function easeWheel() {
+    const difference = wheelTarget - position();
+    if (Math.abs(difference) < 0.45) {
+      setPosition(wheelTarget);
+      wheelFrame = 0;
+      return;
+    }
+    setPosition(position() + difference * 0.19);
+    wheelFrame = requestAnimationFrame(easeWheel);
   }
 
-  /* --------------------------------------------------------------- drag */
+  window.addEventListener('wheel', (event) => {
+    if (!horizontal() || event.ctrlKey || event.metaKey || !maxScroll()) return;
+    const raw = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (!raw) return;
+    if (event.target instanceof Element
+      && event.target.closest('input, textarea, select, [contenteditable="true"], [data-native-scroll]')) return;
+    event.preventDefault();
+    const multiplier = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? axisSize() : 1;
+    wheelTarget = clamp((wheelFrame ? wheelTarget : position()) + raw * multiplier, 0, maxScroll());
+    if (!wheelFrame) wheelFrame = requestAnimationFrame(easeWheel);
+  }, { passive: false });
 
+  /* Mouse drag remains direct and predictable. Touch input is left to the
+     browser so native pan, link taps and mobile back gestures keep working. */
   let dragging = null;
   let suppressClick = false;
-
   deck.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (lenis && event.pointerType !== 'mouse') return; // Lenis owns touch
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+    if (wheelFrame) cancelAnimationFrame(wheelFrame);
+    wheelFrame = 0;
     dragging = {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
-      from: deck.scrollLeft,
+      from: position(),
       axis: null,
       moved: false,
-      samples: [{ t: event.timeStamp, x: deck.scrollLeft }],
+      samples: [{ time: event.timeStamp, position: position() }],
     };
     suppressClick = false;
-    suppressSnap = true;
-    window.clearTimeout(snapTimer);
   });
 
   deck.addEventListener('pointermove', (event) => {
     if (!dragging || dragging.id !== event.pointerId) return;
     const dx = event.clientX - dragging.x;
     const dy = event.clientY - dragging.y;
-
     if (!dragging.axis) {
       if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
       dragging.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
-      if (dragging.axis === 'y' && event.pointerType === 'mouse') {
-        dragging = null;
-        suppressSnap = false;
-        return;
-      }
       if (dragging.axis === 'x') {
         dragging.moved = true;
         deck.classList.add('is-grabbing');
         try { deck.setPointerCapture(event.pointerId); } catch {}
+      } else {
+        dragging = null;
+        return;
       }
     }
     if (dragging.axis !== 'x') return;
-
     event.preventDefault();
-    const position = clamp(dragging.from - dx, 0, maxScroll());
-    scrollToPosition(position, true);
-    dragging.samples.push({ t: event.timeStamp, x: position });
+    setPosition(dragging.from - dx);
+    dragging.samples.push({ time: event.timeStamp, position: position() });
     if (dragging.samples.length > 8) dragging.samples.shift();
     if (Math.abs(dx) > 8) suppressClick = true;
   }, { passive: false });
@@ -664,33 +616,14 @@ function setupDeck(deck) {
     const drag = dragging;
     dragging = null;
     deck.classList.remove('is-grabbing');
-
-    if (drag.axis === 'y') {
-      const dy = event.clientY - drag.y;
-      go(nearestIndex(drag.from) + (Math.abs(dy) > 44 ? (dy < 0 ? 1 : -1) : 0));
-      suppressSnap = false;
-      return;
-    }
-    if (!drag.moved) { suppressSnap = false; return; }
-
-    const recent = drag.samples.filter((sample) => event.timeStamp - sample.t < 130);
-    let velocity = 0;
+    if (!drag.moved) return;
+    const recent = drag.samples.filter((sample) => event.timeStamp - sample.time < 130);
     if (recent.length > 1) {
       const first = recent[0];
       const last = recent[recent.length - 1];
-      velocity = (last.x - first.x) / Math.max(16, last.t - first.t);
+      const velocity = (last.position - first.position) / Math.max(16, last.time - first.time);
+      if (Math.abs(velocity) > 0.12) scrollToPosition(position() + velocity * 170);
     }
-
-    const origin = nearestIndex(drag.from);
-    const projected = (deck.scrollLeft - drag.from) + velocity * 210;
-    const threshold = deck.clientWidth * 0.12;
-    let destination = origin;
-    if (Math.abs(projected) > threshold) {
-      const screens = clamp(Math.round(Math.abs(projected) / deck.clientWidth), 1, 2);
-      destination = origin + Math.sign(projected) * screens;
-    }
-    go(destination);
-    suppressSnap = false;
     window.setTimeout(() => { suppressClick = false; }, 0);
   }
 
@@ -704,34 +637,29 @@ function setupDeck(deck) {
     suppressClick = false;
   }, { capture: true });
 
-  /* --------------------------------------------------------------- keys */
-
   window.addEventListener('keydown', (event) => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return;
-    const index = nearestIndex(deck.scrollLeft);
-    switch (event.key) {
-      case 'ArrowRight':
-      case 'ArrowDown':
-      case 'PageDown':
-        event.preventDefault(); go(index + 1); break;
-      case 'ArrowLeft':
-      case 'ArrowUp':
-      case 'PageUp':
-        event.preventDefault(); go(index - 1); break;
-      case 'Home':
-        event.preventDefault(); go(0); break;
-      case 'End':
-        event.preventDefault(); go(panels.length - 1); break;
-      default:
+    const index = indexAt(position());
+    if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(event.key)) {
+      event.preventDefault();
+      go(index + 1);
+    } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
+      event.preventDefault();
+      go(index - 1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      go(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      go(panels.length - 1);
     }
   });
 
-  /* ------------------------------------------------ links, hash and focus */
-
   function indexFromHash(hash) {
     if (!hash || hash === '#top') return 0;
-    const id = decodeURIComponent(hash.slice(1));
+    let id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch { return -1; }
     const panel = panels.find((item) => item.id === id);
     if (panel) return panels.indexOf(panel);
     const owner = document.getElementById(id)?.closest('section');
@@ -761,42 +689,32 @@ function setupDeck(deck) {
   deck.addEventListener('focusin', (event) => {
     const panel = event.target instanceof Element ? event.target.closest('section') : null;
     const index = panels.indexOf(panel);
-    if (index > 0 && index !== active) go(index);
+    if (index >= 0 && index !== active) go(index);
   });
-
-  /* --------------------------------------------------------- housekeeping */
 
   deck.addEventListener('scroll', () => {
-    const nearest = nearestIndex(deck.scrollLeft);
-    if (nearest !== active) update(nearest);
-    window.clearTimeout(snapTimer);
-    if (suppressSnap) return;
-    snapTimer = window.setTimeout(snapToNearest, 240);
+    if (updateFrame) return;
+    updateFrame = requestAnimationFrame(() => {
+      updateFrame = 0;
+      update();
+    });
   }, { passive: true });
 
-  previous.addEventListener('click', () => go(nearestIndex(deck.scrollLeft) - 1));
-  next.addEventListener('click', () => go(nearestIndex(deck.scrollLeft) + 1));
-
-  let resizeFrame = 0;
-  window.addEventListener('resize', () => {
-    if (resizeFrame) cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => {
-      resizeFrame = 0;
-      scrollToPosition(panelLeft(active), true);
-      document.querySelectorAll('[data-plate]').forEach((element) => {
-        const state = plateState.get(element);
-        if (state) state.drawnAt = '';
-      });
+  const resize = () => {
+    if (wheelFrame) cancelAnimationFrame(wheelFrame);
+    wheelFrame = 0;
+    requestAnimationFrame(() => {
+      scrollToPosition(panelStart(panels[active]), true);
+      update();
     });
-  });
+  };
+  window.addEventListener('resize', resize);
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(track);
 
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  update(0);
   const initial = indexFromHash(location.hash);
-  if (initial > 0) {
-    update(initial);
-    scrollToPosition(panelLeft(initial), true);
-  }
+  if (initial > 0) scrollToPosition(panelStart(panels[initial]), true);
+  update(initial > 0 ? initial : 0);
 }
 
 /* ======================================================================== */

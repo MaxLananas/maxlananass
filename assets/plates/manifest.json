@@ -12,10 +12,6 @@
     "mode": "ordered",
     "width": 422,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 78
-    },
     "dither": {
       "src": "storm-01-dither.png",
       "width": 216,
@@ -42,10 +38,6 @@
     "mode": "atkinson",
     "width": 1125,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 29
-    },
     "dither": {
       "src": "storm-02-dither.png",
       "width": 216,
@@ -72,10 +64,6 @@
     "mode": "sierra",
     "width": 375,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 88
-    },
     "dither": {
       "src": "storm-03-dither.png",
       "width": 216,
@@ -102,10 +90,6 @@
     "mode": "dizzy",
     "width": 406,
     "height": 612,
-    "grid": {
-      "cols": 44,
-      "rows": 66
-    },
     "dither": {
       "src": "storm-04-dither.png",
       "width": 216,
@@ -132,10 +116,6 @@
     "mode": "ordered",
     "width": 500,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 66
-    },
     "dither": {
       "src": "cloud-01-dither.png",
       "width": 216,
@@ -162,10 +142,6 @@
     "mode": "atkinson",
     "width": 500,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 66
-    },
     "dither": {
       "src": "cloud-02-dither.png",
       "width": 216,
@@ -192,10 +168,6 @@
     "mode": "floyd_steinberg",
     "width": 500,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 66
-    },
     "dither": {
       "src": "cloud-03-dither.png",
       "width": 216,
@@ -222,10 +194,6 @@
     "mode": "ordered",
     "width": 500,
     "height": 333,
-    "grid": {
-      "cols": 44,
-      "rows": 29
-    },
     "dither": {
       "src": "cloud-04-dither.png",
       "width": 216,
@@ -252,10 +220,6 @@
     "mode": "stucki",
     "width": 500,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 66
-    },
     "dither": {
       "src": "cloud-05-dither.png",
       "width": 216,
@@ -282,10 +246,6 @@
     "mode": "floyd_steinberg",
     "width": 500,
     "height": 500,
-    "grid": {
-      "cols": 44,
-      "rows": 44
-    },
     "dither": {
       "src": "statue-01-dither.png",
       "width": 216,
@@ -312,10 +272,6 @@
     "mode": "atkinson",
     "width": 500,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 66
-    },
     "dither": {
       "src": "statue-02-dither.png",
       "width": 216,
@@ -342,10 +298,6 @@
     "mode": "ordered",
     "width": 500,
     "height": 756,
-    "grid": {
-      "cols": 44,
-      "rows": 67
-    },
     "dither": {
       "src": "statue-03-dither.png",
       "width": 216,
@@ -372,10 +324,6 @@
     "mode": "sierra",
     "width": 500,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 66
-    },
     "dither": {
       "src": "statue-04-dither.png",
       "width": 216,
@@ -402,10 +350,6 @@
     "mode": "floyd_steinberg",
     "width": 500,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 66
-    },
     "dither": {
       "src": "statue-05-dither.png",
       "width": 216,
@@ -432,10 +376,6 @@
     "mode": "atkinson",
     "width": 342,
     "height": 135,
-    "grid": {
-      "cols": 44,
-      "rows": 17
-    },
     "dither": {
       "src": "chamber-01-dither.png",
       "width": 216,
@@ -462,10 +402,6 @@
     "mode": "ordered",
     "width": 342,
     "height": 135,
-    "grid": {
-      "cols": 44,
-      "rows": 17
-    },
     "dither": {
       "src": "chamber-02-dither.png",
       "width": 216,
@@ -492,10 +428,6 @@
     "mode": "atkinson",
     "width": 180,
     "height": 135,
-    "grid": {
-      "cols": 44,
-      "rows": 33
-    },
     "dither": {
       "src": "chamber-03-dither.png",
       "width": 216,
@@ -522,10 +454,6 @@
     "mode": "ordered",
     "width": 1200,
     "height": 675,
-    "grid": {
-      "cols": 44,
-      "rows": 25
-    },
     "dither": {
       "src": "paper-01-dither.png",
       "width": 216,
@@ -552,10 +480,6 @@
     "mode": "sierra",
     "width": 500,
     "height": 281,
-    "grid": {
-      "cols": 44,
-      "rows": 25
-    },
     "dither": {
       "src": "paper-02-dither.png",
       "width": 216,
@@ -582,10 +506,6 @@
     "mode": "floyd_steinberg",
     "width": 500,
     "height": 375,
-    "grid": {
-      "cols": 44,
-      "rows": 33
-    },
     "dither": {
       "src": "paper-03-dither.png",
       "width": 216,
@@ -612,10 +532,6 @@
     "mode": "atkinson",
     "width": 500,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 66
-    },
     "dither": {
       "src": "paper-04-dither.png",
       "width": 216,
@@ -642,10 +558,6 @@
     "mode": "dizzy",
     "width": 500,
     "height": 333,
-    "grid": {
-      "cols": 44,
-      "rows": 29
-    },
     "dither": {
       "src": "paper-05-dither.png",
       "width": 216,
@@ -672,10 +584,6 @@
     "mode": "ordered",
     "width": 1125,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 29
-    },
     "dither": {
       "src": "keys-01-dither.png",
       "width": 216,
@@ -702,10 +610,6 @@
     "mode": "atkinson",
     "width": 500,
     "height": 333,
-    "grid": {
-      "cols": 44,
-      "rows": 29
-    },
     "dither": {
       "src": "keys-02-dither.png",
       "width": 216,
@@ -732,10 +636,6 @@
     "mode": "sierra",
     "width": 500,
     "height": 317,
-    "grid": {
-      "cols": 44,
-      "rows": 28
-    },
     "dither": {
       "src": "keys-03-dither.png",
       "width": 216,
@@ -762,10 +662,6 @@
     "mode": "floyd_steinberg",
     "width": 500,
     "height": 333,
-    "grid": {
-      "cols": 44,
-      "rows": 29
-    },
     "dither": {
       "src": "keys-04-dither.png",
       "width": 216,
@@ -792,10 +688,6 @@
     "mode": "atkinson",
     "width": 563,
     "height": 750,
-    "grid": {
-      "cols": 44,
-      "rows": 59
-    },
     "dither": {
       "src": "bloom-01-dither.png",
       "width": 216,
@@ -822,10 +714,6 @@
     "mode": "ordered",
     "width": 500,
     "height": 375,
-    "grid": {
-      "cols": 44,
-      "rows": 33
-    },
     "dither": {
       "src": "bloom-02-dither.png",
       "width": 216,
@@ -852,10 +740,6 @@
     "mode": "sierra",
     "width": 500,
     "height": 478,
-    "grid": {
-      "cols": 44,
-      "rows": 42
-    },
     "dither": {
       "src": "bloom-03-dither.png",
       "width": 216,
@@ -882,10 +766,6 @@
     "mode": "floyd_steinberg",
     "width": 500,
     "height": 667,
-    "grid": {
-      "cols": 44,
-      "rows": 59
-    },
     "dither": {
       "src": "bloom-04-dither.png",
       "width": 216,
@@ -912,10 +792,6 @@
     "mode": "dizzy",
     "width": 500,
     "height": 376,
-    "grid": {
-      "cols": 44,
-      "rows": 33
-    },
     "dither": {
       "src": "bloom-05-dither.png",
       "width": 216,
@@ -942,10 +818,6 @@
     "mode": "atkinson",
     "width": 500,
     "height": 333,
-    "grid": {
-      "cols": 44,
-      "rows": 29
-    },
     "dither": {
       "src": "crowd-01-dither.png",
       "width": 216,
@@ -972,10 +844,6 @@
     "mode": "ordered",
     "width": 500,
     "height": 333,
-    "grid": {
-      "cols": 44,
-      "rows": 29
-    },
     "dither": {
       "src": "crowd-02-dither.png",
       "width": 216,
@@ -1002,10 +870,6 @@
     "mode": "floyd_steinberg",
     "width": 500,
     "height": 752,
-    "grid": {
-      "cols": 44,
-      "rows": 66
-    },
     "dither": {
       "src": "crowd-03-dither.png",
       "width": 216,

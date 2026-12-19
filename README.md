@@ -1,17 +1,16 @@
 # MaxLananas — field notes
 
-A horizontal editorial portfolio. The page is one continuous row of chapters of
-different widths, on a paper canvas: an index, a set of notes, selected work,
-a plate archive, about and contact. Nothing scrolls vertically — the wheel, a drag,
-the arrow keys, the swipe and the bottom scrubber all move you sideways, eased by
-[Lenis](https://github.com/darkroomengineering/lenis).
+An editorial portfolio with a continuous horizontal canvas on desktop: an index,
+notes, selected work, a plate archive, about and contact. Wheel and trackpad input
+move through it continuously; there is no forced chapter snap or scroll library.
+Touch-sized screens use a conventional vertical page so content stays easy to read.
 
 ## What is in here
 
-- **Dithered plates** — `assets/plates` holds 34 photographs reduced at build time to
-  four-colour pixel art. Hovering (or focusing/tapping) a plate wipes the print back to
-  the photograph under the cursor and lights up a character layer, so the dither
-  "resolves" where you point. The luminance grids live in `assets/plates/glyphs.json`.
+- **Dithered plates** — `assets/plates` holds photographs reduced at build time to
+  four-colour pixel prints. Hovering, focusing or tapping reveals the clean source
+  photograph through the print; there is no second character layer stacked over the
+  dithered image.
 - **Pixel icons** — every icon is an inline SVG `<symbol>`, taken from
   [Pixelarticons](https://pixelarticons.com) (MIT, © Gerrit Halfmann). No icon font,
   no Font Awesome, one shared sprite per page.
@@ -22,10 +21,10 @@ the arrow keys, the swipe and the bottom scrubber all move you sideways, eased b
   cells use a restrained ASCII density ramp (` .:-=+*#%@`) with Bayer 4×4
   dithering. There is no radial glow or circular cursor spot, and the canvas sleeps
   when the trail has faded.
-- **Lenis** — horizontal smooth scroll (`assets/vendor/lenis.min.js`, MIT) drives the
-  deck; `app.js` adds soft snapping, 1:1 dragging with momentum, keyboard, the scrubber
-  and in-page links on top. If `window.Lenis` is missing, a one-gesture-per-chapter
-  fallback takes over.
+- **Horizontal navigation** — desktop scrolling uses the browser's native overflow
+  position, eased wheel input, trackpad movement, mouse drag and keyboard navigation.
+  Small screens switch to normal vertical scrolling. Chapter reveals are progressive
+  and one-time, with reduced-motion support.
 
 ## Run locally
 
@@ -39,14 +38,12 @@ npm run dev     # builds the plates, serves 0.0.0.0:4173
 ## Build and validate
 
 ```sh
-npm run build   # regenerate the dithered plates + copy the Lenis bundle
+npm run build   # regenerate the dithered plates
 npm run check   # syntax check the server, the client and the build scripts
 ```
 
-The build needs `sharp` and `@opendisplay/epaper-dithering`; both are build-time only,
-nothing ships to the browser except static files. `npm run vendor:build` copies the
-Lenis UMD bundle from `node_modules` into `assets/vendor/lenis.min.js`, which is
-committed so the site works from a bare checkout.
+The build needs `sharp` and `@opendisplay/epaper-dithering`; both are build-time only.
+Nothing ships to the browser except static files.
 
 ## Adding or changing a plate
 
@@ -54,7 +51,7 @@ committed so the site works from a bare checkout.
 2. Add an entry to `tools/plates.json` (slug, source, palette, mode, alt text).
 3. `npm run build`.
 4. Use it in HTML with `<figure class="plate" data-plate="<name>"></figure>` — the page
-   fills in the print, the photograph, the character layer and the capture.
+   fills in the print, the source photograph and the caption.
 
 See `assets/plates/SOURCES.md` for where the current photographs come from.
 

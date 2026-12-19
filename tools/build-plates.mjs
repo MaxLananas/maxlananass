@@ -6,9 +6,8 @@ import { ditherImage, Palette } from '@opendisplay/epaper-dithering';
  * Builds the dithered plate artwork from the curated photographic sources in
  * assets/plates/source. For every plate we emit:
  *   - <slug>.webp         the photograph, used by the hover reveal
- *   - <slug>-dither.png   the same photograph reduced to a 4 colour dither
- *   - <slug>-glyph.json   a coarse luminance grid the page turns into characters
- * and a manifest that the site reads to lay the plates out.
+ *   - <slug>-dither.png  the same photograph reduced to a 4 colour dither
+ *   - a manifest that lets the page reveal each original photograph on hover.
  */
 
 const palettes = {
@@ -29,7 +28,6 @@ const items = JSON.parse(await readFile('tools/plates.json', 'utf8'));
 await mkdir('assets/plates', { recursive: true });
 
 const manifest = [];
-const glyphs = {};
 for (const item of items) {
   const { slug, source, palette: paletteName, mode, alt } = item;
   const colors = palettes[paletteName] || palettes.ink;
@@ -69,31 +67,6 @@ for (const item of items) {
     .png({ palette: true, colors: 8, effort: 10, compressionLevel: 9 })
     .toFile(ditherPath);
 
-  // A coarse luminance grid lets the page draw the character layer without
-  // touching the photographs at runtime.
-  const cols = 44;
-  const rows = Math.max(8, Math.round(cols * info.height / info.width));
-  const cells = Buffer.alloc(cols * rows);
-  for (let row = 0; row < rows; row += 1) {
-    for (let col = 0; col < cols; col += 1) {
-      const x0 = Math.floor(col * info.width / cols);
-      const x1 = Math.max(x0 + 1, Math.floor((col + 1) * info.width / cols));
-      const y0 = Math.floor(row * info.height / rows);
-      const y1 = Math.max(y0 + 1, Math.floor((row + 1) * info.height / rows));
-      let sum = 0;
-      let count = 0;
-      for (let y = y0; y < y1; y += 1) {
-        for (let x = x0; x < x1; x += 1) {
-          const i = (y * info.width + x) * 4;
-          sum += data[i] * .2126 + data[i + 1] * .7152 + data[i + 2] * .0722;
-          count += 1;
-        }
-      }
-      cells[row * cols + col] = Math.round(sum / Math.max(1, count));
-    }
-  }
-  glyphs[slug] = { cols, rows, cells: cells.toString('base64') };
-
   const { size: ditherSize } = await stat(ditherPath);
   const { size: photoSize } = await stat(photoPath);
 
@@ -105,7 +78,6 @@ for (const item of items) {
     mode,
     width: photoMeta.width,
     height: photoMeta.height,
-    grid: { cols, rows },
     dither: { src: `${slug}-dither.png`, width: info.width, height: info.height, bytes: ditherSize },
     photo: { src: `${slug}.webp`, width: photoMeta.width, height: photoMeta.height, bytes: photoSize },
   });
@@ -113,5 +85,4 @@ for (const item of items) {
 }
 
 await writeFile('assets/plates/manifest.json', `${JSON.stringify(manifest, null, 2)}\n`);
-await writeFile('assets/plates/glyphs.json', `${JSON.stringify(glyphs)}\n`);
 console.log(`\n${manifest.length} plates written to assets/plates/manifest.json`);
