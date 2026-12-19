@@ -1,0 +1,240 @@
+[
+  {
+    "slug": "storm-01",
+    "source": "assets/plates/source/storm-01.jpg",
+    "palette": "blue",
+    "mode": "ordered",
+    "alt": "Storm cell over the bay, high contrast"
+  },
+  {
+    "slug": "storm-02",
+    "source": "assets/plates/source/storm-02.jpg",
+    "palette": "blue",
+    "mode": "atkinson",
+    "alt": "Undulating storm cloud shelf"
+  },
+  {
+    "slug": "storm-03",
+    "source": "assets/plates/source/storm-03.jpg",
+    "palette": "blue",
+    "mode": "sierra",
+    "alt": "Lightning through a cloud bank"
+  },
+  {
+    "slug": "storm-04",
+    "source": "assets/plates/source/storm-04.jpg",
+    "palette": "ink",
+    "mode": "dizzy",
+    "alt": "Backlit anvil cloud"
+  },
+  {
+    "slug": "cloud-01",
+    "source": "assets/plates/source/cloud-01.jpg",
+    "palette": "blue",
+    "mode": "ordered",
+    "alt": "Wispy cirrus over pale sky"
+  },
+  {
+    "slug": "cloud-02",
+    "source": "assets/plates/source/cloud-02.jpg",
+    "palette": "blue",
+    "mode": "atkinson",
+    "alt": "Cumulus stack"
+  },
+  {
+    "slug": "cloud-03",
+    "source": "assets/plates/source/cloud-03.jpg",
+    "palette": "ink",
+    "mode": "floyd_steinberg",
+    "alt": "Scattered cloud field"
+  },
+  {
+    "slug": "cloud-04",
+    "source": "assets/plates/source/cloud-04.jpg",
+    "palette": "lime",
+    "mode": "ordered",
+    "alt": "Soft cloudbank"
+  },
+  {
+    "slug": "cloud-05",
+    "source": "assets/plates/source/cloud-05.jpg",
+    "palette": "blue",
+    "mode": "stucki",
+    "alt": "Bright cumulus"
+  },
+  {
+    "slug": "statue-01",
+    "source": "assets/plates/source/statue-01.jpg",
+    "palette": "mono",
+    "mode": "floyd_steinberg",
+    "alt": "Marble head, classical profile"
+  },
+  {
+    "slug": "statue-02",
+    "source": "assets/plates/source/statue-02.jpg",
+    "palette": "ink",
+    "mode": "atkinson",
+    "alt": "Bearded marble god"
+  },
+  {
+    "slug": "statue-03",
+    "source": "assets/plates/source/statue-03.jpg",
+    "palette": "mono",
+    "mode": "ordered",
+    "alt": "Michelangelo study"
+  },
+  {
+    "slug": "statue-04",
+    "source": "assets/plates/source/statue-04.jpg",
+    "palette": "mono",
+    "mode": "sierra",
+    "alt": "Marble face in soft light"
+  },
+  {
+    "slug": "statue-05",
+    "source": "assets/plates/source/statue-05.jpg",
+    "palette": "ink",
+    "mode": "floyd_steinberg",
+    "alt": "Sculpture profile"
+  },
+  {
+    "slug": "chamber-01",
+    "source": "assets/plates/source/chamber-01.jpg",
+    "palette": "mono",
+    "mode": "atkinson",
+    "alt": "Press gallery interior"
+  },
+  {
+    "slug": "chamber-02",
+    "source": "assets/plates/source/chamber-02.jpg",
+    "palette": "ink",
+    "mode": "ordered",
+    "alt": "Press gallery interior"
+  },
+  {
+    "slug": "chamber-03",
+    "source": "assets/plates/source/chamber-03.jpg",
+    "palette": "ink",
+    "mode": "atkinson",
+    "alt": "Press conference"
+  },
+  {
+    "slug": "paper-01",
+    "source": "assets/plates/source/paper-01.jpg",
+    "palette": "rust",
+    "mode": "ordered",
+    "alt": "Crumpled vermilion paper"
+  },
+  {
+    "slug": "paper-02",
+    "source": "assets/plates/source/paper-02.jpg",
+    "palette": "rust",
+    "mode": "sierra",
+    "alt": "Crumpled pink paper"
+  },
+  {
+    "slug": "paper-03",
+    "source": "assets/plates/source/paper-03.jpg",
+    "palette": "ink",
+    "mode": "floyd_steinberg",
+    "alt": "Crumpled black paper"
+  },
+  {
+    "slug": "paper-04",
+    "source": "assets/plates/source/paper-04.jpg",
+    "palette": "mono",
+    "mode": "atkinson",
+    "alt": "White crumpled paper"
+  },
+  {
+    "slug": "paper-05",
+    "source": "assets/plates/source/paper-05.jpg",
+    "palette": "rust",
+    "mode": "dizzy",
+    "alt": "Crumpled kraft paper"
+  },
+  {
+    "slug": "keys-01",
+    "source": "assets/plates/source/keys-01.jpg",
+    "palette": "lime",
+    "mode": "ordered",
+    "alt": "Retro keyboard with coloured caps"
+  },
+  {
+    "slug": "keys-02",
+    "source": "assets/plates/source/keys-02.jpg",
+    "palette": "lime",
+    "mode": "atkinson",
+    "alt": "Enter key, LED lit"
+  },
+  {
+    "slug": "keys-03",
+    "source": "assets/plates/source/keys-03.jpg",
+    "palette": "lime",
+    "mode": "sierra",
+    "alt": "Colourful mechanical keys"
+  },
+  {
+    "slug": "keys-04",
+    "source": "assets/plates/source/keys-04.jpg",
+    "palette": "lime",
+    "mode": "floyd_steinberg",
+    "alt": "Vintage keyboard on monitor"
+  },
+  {
+    "slug": "bloom-01",
+    "source": "assets/plates/source/bloom-01.jpg",
+    "palette": "ink",
+    "mode": "atkinson",
+    "alt": "Black and white blossoms"
+  },
+  {
+    "slug": "bloom-02",
+    "source": "assets/plates/source/bloom-02.jpg",
+    "palette": "rust",
+    "mode": "ordered",
+    "alt": "African daisy"
+  },
+  {
+    "slug": "bloom-03",
+    "source": "assets/plates/source/bloom-03.jpg",
+    "palette": "rust",
+    "mode": "sierra",
+    "alt": "Marigold"
+  },
+  {
+    "slug": "bloom-04",
+    "source": "assets/plates/source/bloom-04.jpg",
+    "palette": "ink",
+    "mode": "floyd_steinberg",
+    "alt": "Cherry blossoms"
+  },
+  {
+    "slug": "bloom-05",
+    "source": "assets/plates/source/bloom-05.jpg",
+    "palette": "lime",
+    "mode": "dizzy",
+    "alt": "Celosia"
+  },
+  {
+    "slug": "crowd-01",
+    "source": "assets/plates/source/crowd-01.jpg",
+    "palette": "ink",
+    "mode": "atkinson",
+    "alt": "Protest march at night"
+  },
+  {
+    "slug": "crowd-02",
+    "source": "assets/plates/source/crowd-02.jpg",
+    "palette": "mono",
+    "mode": "ordered",
+    "alt": "Crowd with raised fists"
+  },
+  {
+    "slug": "crowd-03",
+    "source": "assets/plates/source/crowd-03.jpg",
+    "palette": "ink",
+    "mode": "floyd_steinberg",
+    "alt": "Speech in the crowd"
+  }
+]

@@ -3,80 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f7f4">
-  <meta name="description" content="MaxLananas is an independent designer and developer making thoughtful digital experiences, creative tools and Minecraft worlds.">
+  <meta name="theme-color" content="#f2f1ec">
+  <meta name="description" content="MaxLananas — designer and developer in Guadeloupe. Notes on tools, civic action and making digital things with care.">
   <meta property="og:title" content="MaxLananas — Designer & Developer">
-  <meta property="og:description" content="Making useful things with care, curiosity and a little bit of play.">
+  <meta property="og:description" content="Making things that feel right. Notes, projects and experiments from Guadeloupe.">
   <meta property="og:type" content="website">
   <title>MaxLananas — Designer & Developer</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/vendor/lenis.css">
   <link rel="stylesheet" href="/style.css">
+  <script src="/assets/vendor/lenis.min.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="wordmark" href="#top" aria-label="MaxLananas home"><span class="wordmark-mark" aria-hidden="true">m.</span><span>MaxLananas</span></a>
-    <nav class="top-links" aria-label="Main navigation">
-      <a href="#work">Work</a><a href="#about">About</a><a href="https://discord.gg/pnJhKuU2QK" target="_blank" rel="noreferrer">Contact <span class="out-arrow" aria-hidden="true">↗</span></a>
-    </nav>
-    <span class="availability"><i></i> Independent designer &amp; developer</span>
-  </header>
+  <main id="top">
+    <section class="panel panel--intro" aria-labelledby="intro-title">
+      <canvas class="field" aria-hidden="true"></canvas>
+      <a class="brand" href="#top" aria-label="MaxLananas, back to the start">
+        <svg class="brand-glyph" viewBox="0 0 14 10" aria-hidden="true">
+          <rect x="0" y="0" width="4" height="2"/><rect x="6" y="0" width="2" height="2"/>
+          <rect x="0" y="3" width="2" height="4"/><rect x="4" y="3" width="4" height="4"/>
+          <rect x="10" y="3" width="2" height="2"/><rect x="12" y="5" width="2" height="5"/>
+          <rect x="2" y="8" width="2" height="2"/><rect x="6" y="8" width="4" height="2"/>
+        </svg>
+        <span class="brand-name">MaxLananas<br><em>Designer &amp; developer</em></span>
+      </a>
 
-  <main id="top" class="horizontal-deck" tabindex="0" aria-label="Portfolio sections. Scroll sideways or use the arrows to navigate.">
-    <section class="intro" data-art="cloud" aria-labelledby="intro-title">
-      <div class="intro-meta"><span>Portfolio <span class="meta-divider">/</span> 2026</span><span class="location"><span class="location-dot"></span> Based in Guadeloupe, working everywhere</span></div>
-      <div class="intro-grid">
-        <h1 id="intro-title">MaxLananas is an independent <span class="rotating-word" aria-live="polite">designer</span> making thoughtful digital experiences.</h1>
-        <aside class="intro-aside">
-          <p class="aside-label">A little about me</p>
-          <p>I work across interface design, creative development and Minecraft. I like clear ideas, useful details, and things that feel good to use.</p>
-          <a class="text-link" href="#about">More about me <span aria-hidden="true">↘</span></a>
-        </aside>
+      <nav class="hero-nav" aria-label="Main navigation">
+        <a href="#notes">Work</a>
+        <a href="#notes-archive">Archive</a>
+        <a href="#notes-about">About</a>
+        <a href="https://discord.gg/pnJhKuU2QK" target="_blank" rel="noreferrer">Contact</a>
+      </nav>
+
+      <h1 class="hero-title" id="intro-title">Making things<br>that feel right.</h1>
+      <p class="hero-note">Helping small teams and curious people work out how a product should look, behave — and feel a tiny bit better.</p>
+      <a class="hero-scroll" href="#notes" aria-label="Scroll to Notes"><span>Scroll to explore</span><i aria-hidden="true"></i></a>
+    </section>
+
+    <section class="notes-page" id="notes" aria-labelledby="notes-title">
+      <div class="dither-bridge" aria-hidden="true">
+        <svg class="bridge-art" viewBox="0 0 1600 320" preserveAspectRatio="none" shape-rendering="crispEdges" focusable="false">
+          <defs>
+            <pattern id="bridge-grain" width="12" height="12" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r=".55" fill="#b9b9ad" fill-opacity=".22"/>
+            </pattern>
+          </defs>
+          <rect width="1600" height="320" fill="#f2f1ec"/>
+          <path d="M0 0H1600V112H1400V128H1200V144H1000V160H800V176H600V192H400V208H200V224H0Z" fill="#10110f"/>
+          <path d="M0 0H1600V112H1400V128H1200V144H1000V160H800V176H600V192H400V208H200V224H0Z" fill="url(#bridge-grain)"/>
+          <rect x="760" y="176" width="40" height="32" fill="#0739d5"/>
+          <rect x="800" y="176" width="40" height="32" fill="#9afa83"/>
+          <rect x="840" y="176" width="40" height="32" fill="#0739d5"/>
+          <rect x="880" y="176" width="40" height="32" fill="#9afa83"/>
+        </svg>
       </div>
-      <div class="hero-bottom"><span>Designing &amp; building on the internet</span><a href="#work" class="scroll-cue">Scroll or swipe sideways <span aria-hidden="true">→</span></a></div>
-    </section>
 
-    <section class="principles" data-art="blue" aria-label="How I work">
-      <div class="principles-heading"><span class="eyebrow">A few things I believe</span><span class="eyebrow">01 — 07</span></div>
-      <div class="principle-list">
-        <p>Make it <span>fast.</span></p>
-        <p>Make it <span>beautiful.</span></p>
-        <p>Make it <span>consistent.</span></p>
-        <p>Make it <span>carefully.</span></p>
-        <p>Make it <span>timeless.</span></p>
-        <p>Make it <span>soulful.</span></p>
-        <p>Make it<span>.</span></p>
-      </div>
-    </section>
+      <header class="notes-header">
+        <div class="notes-kicker"><span>Notes / Selected work</span><span>Guadeloupe · 2024—26</span></div>
+        <div class="notes-heading">
+          <p class="eyebrow">Seven ways to begin</p>
+          <h2 id="notes-title">Make it <em>mean</em><br>something.</h2>
+          <p class="notes-intro">Projects, people and small convictions — held together by one simple test: did it make a difference to someone?</p>
+        </div>
+      </header>
 
-    <section class="work-section" id="work" data-art="lime" aria-labelledby="work-title">
-      <div class="section-head"><div><span class="eyebrow">Selected work</span><h2 id="work-title">A few things<br>made with intent.</h2></div><p>Digital products, little experiments<br>and worlds built block by block.</p></div>
-      <div class="work-list">
-        <a class="work-item" href="https://maxlananas.is-a.dev/projects/iprof-redesign/">
-          <span class="work-number">01</span><span class="work-name">iProf, rethought</span><span class="work-type">Interface design · Case study</span><span class="work-year">2026</span><span class="work-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="work-item" href="https://modrinth.com/mod/colorflow" target="_blank" rel="noreferrer">
-          <span class="work-number">02</span><span class="work-name">Colorflow</span><span class="work-type">Creative tool · Minecraft</span><span class="work-year">2025</span><span class="work-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="work-item" href="https://allofmyblocks.onrender.com/" target="_blank" rel="noreferrer">
-          <span class="work-number">03</span><span class="work-name">Riptide</span><span class="work-type">Open-source · Web app</span><span class="work-year">2025</span><span class="work-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="work-item" href="https://buildtheearth.net/" target="_blank" rel="noreferrer">
-          <span class="work-number">04</span><span class="work-name">Built worlds</span><span class="work-type">Minecraft · Community</span><span class="work-year">Ongoing</span><span class="work-arrow" aria-hidden="true">↗</span>
-        </a>
-      </div>
-      <p class="work-footnote">More projects, experiments and notes coming into focus.</p>
-    </section>
+      <div class="notes-list" id="notes-archive" aria-label="Notes and selected projects"></div>
 
-    <section class="about-section" id="about" data-art="portrait" aria-labelledby="about-title">
-      <div class="about-label"><span class="eyebrow">A little more</span><span class="eyebrow">Based in Guadeloupe · Available worldwide</span></div>
-      <div class="about-copy"><h2 id="about-title">Curious by nature.<br>Intentional by design.</h2><div><p>I’m MaxLananas — a designer and developer drawn to the space between how things work and how they feel. I make interfaces, software and playful digital places, always looking for the detail that makes an experience click.</p><p>Outside the screen, you’ll usually find me building in Minecraft, exploring an idea, or figuring out how to make something a little simpler.</p><a class="text-link" href="https://discord.gg/pnJhKuU2QK" target="_blank" rel="noreferrer">Have something in mind? <span aria-hidden="true">↗</span></a></div></div>
-    </section>
-
-    <section class="contact-section" id="contact" data-art="cloud" aria-labelledby="contact-title">
-      <span class="eyebrow">Have a good one in mind?</span><h2 id="contact-title">Let’s make<br>something <em>matter.</em></h2><a class="contact-link" href="https://discord.gg/pnJhKuU2QK" target="_blank" rel="noreferrer">Start a conversation <span aria-hidden="true">↗</span></a>
-      <footer class="footer"><a class="wordmark" href="#top"><span class="wordmark-mark" aria-hidden="true">m.</span><span>MaxLananas</span></a><span>Thoughtfully made, in Guadeloupe. © 2026</span><nav aria-label="Social links"><a href="https://github.com/MaxLananas" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://modrinth.com/user/maxlananas" target="_blank" rel="noreferrer">Modrinth ↗</a><a href="https://discord.gg/pnJhKuU2QK" target="_blank" rel="noreferrer">Discord ↗</a></nav></footer>
+      <footer class="notes-footer">
+        <div class="about-note" id="notes-about">
+          <p class="eyebrow">A little context</p>
+          <p>I'm MaxLananas — a designer and developer in Guadeloupe. I like useful tools, thoughtful interfaces, and projects that start by paying attention.</p>
+        </div>
+        <div class="archive-note">
+          <span class="archive-mark" aria-hidden="true">m.</span>
+          <div><span class="eyebrow">End of this edition</span><p>More notes are still taking shape.</p></div>
+          <a href="#top" class="back-to-top">Back to the beginning <img src="/assets/icons/arrow-up.svg" alt=""></a>
+        </div>
+      </footer>
     </section>
   </main>
+
+  <div class="cursor-preview" aria-hidden="true">
+    <img class="cursor-preview__photo" alt="">
+    <img class="cursor-preview__dither" alt="">
+    <span class="cursor-preview__art"></span>
+    <canvas class="cursor-preview__chaos" width="280" height="210"></canvas>
+    <span class="cursor-preview__caption"><span></span><b>Open note <img src="/assets/icons/arrow-up-right.svg" alt=""></b></span>
+  </div>
+
+  <dialog class="article-dialog" aria-label="Project article" data-lenis-prevent>
+    <button class="article-close" type="button" aria-label="Close article"><span aria-hidden="true">×</span><small>Close</small></button>
+    <article class="article-shell"></article>
+  </dialog>
 </body>
 </html>
