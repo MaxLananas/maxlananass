@@ -302,7 +302,7 @@ const PRESS_LINKS = [
 const STORIES = [
   {
     id: 'fawe-bim', verb: 'fast.', title: 'FAWE-BIM', summary: 'WorldEdit and FastAsyncWorldEdit, rebuilt for Fabric.', category: 'Open source · Minecraft', year: '2026',
-    photo: 'assets/notes/fawe-cover.webp',
+    photo: null, visualMark: 'FAWE\nBIM', visualCaption: 'Fabric · World editing', visualTone: 'fawe',
     deck: 'A familiar set of world-editing tools, rethought as a standalone Fabric mod — for builders who want to spend less time waiting and more time making.',
     sections: [
       { label: 'The idea', heading: 'Editing worlds, without the wait.', paragraphs: ['I wanted the fast, flexible editing workflow I knew from WorldEdit and FastAsyncWorldEdit to live directly in a Fabric mod — without a plugin loader, and without asking every player on a server to install a client mod.', 'FAWE-BIM is my independent reimplementation of that command set. It supports singleplayer and dedicated servers, and vanilla clients can join a modded server. It is not affiliated with or endorsed by either upstream project.'] },
@@ -312,7 +312,7 @@ const STORIES = [
   },
   {
     id: 'student-mobilisation', verb: 'beautiful.', title: 'La voix des élèves', summary: 'Ce que représenter les élèves m’a appris sur l’écoute et l’action.', category: 'Vie lycéenne · Guadeloupe', year: '2026', lang: 'fr',
-    photo: 'assets/notes/student-cover.webp',
+    photo: null, visualMark: 'La voix\ndes élèves', visualCaption: 'Guadeloupe · 2026', visualTone: 'students',
     deck: 'Le récit d’une mobilisation vécue de l’intérieur : porter les préoccupations des élèves jusqu’aux personnes capables d’agir.',
     sections: [
       { label: 'Le départ', heading: 'Tout est parti du quotidien.', paragraphs: ['J’ai pris part à la mobilisation lycéenne en Guadeloupe comme représentant des élèves. Les préoccupations étaient concrètes : des salles trop chaudes, des bâtiments et des sanitaires à améliorer, des enseignants absents, des emplois du temps difficiles et le sentiment que les besoins du quotidien n’étaient pas entendus. Pour notre communauté scolaire, il s’agissait de faire entendre la voix de près de 900 élèves.', 'J’ai compris que représenter les autres, ce n’est pas parler à leur place. C’est écouter, repérer ce qui revient, puis formuler clairement ce qui attend encore une réponse.'] },
@@ -323,7 +323,7 @@ const STORIES = [
   },
   {
     id: 'gwadloup-alert', verb: 'consistent.', title: 'Gwadloup Alert', summary: 'A citizen reporting project that gives local incidents a place on the map.', category: 'Civic tech · Guadeloupe', year: '2026',
-    photo: 'assets/notes/gwadloup-cover.webp',
+    photo: null, visualMark: 'Gwadloup\nAlert', visualCaption: 'Civic tech · Guadeloupe', visualTone: 'gwadloup',
     deck: 'A small local platform built around a simple premise: when people can report what is happening around them, a clearer picture of the territory begins to emerge.',
     sections: [
       { label: 'The project', heading: 'Make local information visible.', paragraphs: ['I made Gwadloup Alert as a citizen-reporting map for Guadeloupe. It gives reports a shared place to be seen, instead of leaving each person with an isolated account of what is happening nearby.', 'The project has reached thousands of views, received many reports, and brought partnership enquiries, according to my own project analytics and correspondence. It has also been mentioned by a major Guadeloupean media outlet and by the Buzz’Actu WhatsApp channel. Those audience and press mentions are my account as the creator; I have not yet attached public analytics captures or archived links for every mention.'] },
@@ -333,7 +333,7 @@ const STORIES = [
   },
   {
     id: 'iprof', verb: 'carefully.', title: 'iProf, rethought', summary: 'An independent concept for a calmer, clearer teacher portal.', category: 'Interface design · Concept study', year: '2026',
-    photo: 'assets/notes/iprof-cover.webp',
+    photo: 'assets/notes/iprof-cover.webp', visualCaption: 'Interface redesign · Concept study', visualTone: 'iprof',
     deck: 'A personal interface-design exploration: how might a complex service feel clearer and more human without losing sight of the many tasks it supports?',
     sections: [
       { label: 'The question', heading: 'How might a complex service feel simple?', paragraphs: ['iProf brings together professional information, mobility, documents and communication. This independent concept study explores a calmer structure: a dashboard for what matters now, predictable navigation, and page layouts that leave room to understand the next step.', 'The goal is not to remove complexity by hiding it. It is to make the service’s structure easier to read, and to make the important actions easier to find.'] },
@@ -342,7 +342,7 @@ const STORIES = [
   },
   {
     id: 'colorflow', verb: 'timeless.', title: 'Colorflow', summary: 'A small creative tool in the Minecraft universe.', category: 'Creative tool · Minecraft', year: '2025',
-    photo: 'assets/notes/colorflow-cover.webp',
+    photo: 'assets/notes/colorflow-cover.webp', visualCaption: 'Minecraft · Creative tool', visualTone: 'colorflow',
     deck: 'A personal experiment in bringing a creative workflow into a place people already know: a world made of blocks, colour and possibility.',
     sections: [
       { label: 'A tool', heading: 'Let the idea stay in focus.', paragraphs: ['Colorflow is a creative tool project for Minecraft. I wanted its identity to feel at home in a playful, block-built world, while keeping the interface itself clear enough to get out of the way.', 'This entry keeps the original portfolio description intentionally concise: a creative tool, made around Minecraft. The project page is the source for its current features and availability.'] },
@@ -351,7 +351,7 @@ const STORIES = [
   },
   {
     id: 'built-worlds', verb: 'soulful.', title: 'Built worlds', summary: 'A community project, made block by block.', category: 'Minecraft · Community', year: 'Ongoing',
-    photo: 'assets/notes/built-worlds-cover.webp',
+    photo: 'assets/notes/built-worlds-cover.webp', visualCaption: 'BuildTheEarth France', visualTone: 'built-worlds',
     deck: 'Some digital places are not designed by one person. They grow through shared effort, one careful decision and one block at a time.',
     sections: [
       { label: 'The feeling', heading: 'A world belongs to its builders.', paragraphs: ['Built worlds is my note for the collaborative side of Minecraft: the long, patient work of making places together. A single structure is a detail; a shared landscape becomes a record of everyone who helped shape it.', 'The original portfolio points to BuildTheEarth, a community project. This page does not claim an official role or affiliation; it is a reflection on the kind of communal making that keeps bringing me back to the game.'] },
@@ -360,7 +360,7 @@ const STORIES = [
   },
   {
     id: 'riptide', verb: '', title: 'Riptide', summary: 'A web experiment that started with a simple question.', category: 'Open source · Web app', year: '2025',
-    photo: 'assets/notes/riptide-cover.webp',
+    photo: null, visualMark: 'Riptide', visualCaption: 'Schematic converter · Minecraft', visualTone: 'riptide',
     deck: 'Make it. Then see what it becomes. Riptide is a small web project from a longer collection of experiments and useful things.',
     sections: [
       { label: 'The experiment', heading: 'Begin before you have every answer.', paragraphs: ['Riptide began as a web-app experiment: make a real thing, put it in the world, and let the next question come from using it. The existing portfolio describes it as an open-source web app.', 'Rather than inventing a feature list here, this note points directly to the live project. The idea behind the last line of the list is simple: make it, then keep learning from it.'] },
@@ -373,6 +373,8 @@ const notesList = document.querySelector('.notes-list');
 const preview = document.querySelector('.cursor-preview');
 const previewPhoto = document.querySelector('.cursor-preview__photo');
 const previewDither = document.querySelector('.cursor-preview__dither');
+const previewChaos = document.querySelector('.cursor-preview__chaos');
+const previewArt = document.querySelector('.cursor-preview__art');
 const previewCaption = document.querySelector('.cursor-preview__caption span');
 const articleDialog = document.querySelector('.article-dialog');
 const articleShell = document.querySelector('.article-shell');
@@ -381,6 +383,8 @@ let activeStory = null;
 let activeTrigger = null;
 let storyTransitioning = false;
 let previewFrame = 0;
+let previewSwapToken = 0;
+let activePreviewStory = null;
 let previewTarget = { x: 0, y: 0 };
 const PREVIEW_ROTATIONS = [-2.8, 1.8, -1.4, 2.5, -2, 1.25, -1.8];
 
@@ -401,6 +405,7 @@ function buildRows() {
     const title = document.createElement('span');
     title.className = 'note-row__title';
     title.textContent = story.title;
+    title.title = story.title;
     main.append(title);
 
     const side = document.createElement('span');
@@ -426,11 +431,17 @@ function buildRows() {
     const mobileFigure = document.createElement('span');
     mobileFigure.className = 'note-row__mobile-image';
     mobileFigure.setAttribute('aria-hidden', 'true');
-    const mobileImage = document.createElement('img');
-    mobileImage.src = story.photo;
-    mobileImage.alt = '';
-    mobileImage.loading = 'lazy';
-    mobileFigure.append(mobileImage);
+    if (story.photo) {
+      const mobileImage = document.createElement('img');
+      mobileImage.src = story.photo;
+      mobileImage.alt = '';
+      mobileImage.loading = 'lazy';
+      mobileFigure.append(mobileImage);
+    } else {
+      mobileFigure.classList.add('note-row__mobile-image--type');
+      mobileFigure.dataset.tone = story.visualTone;
+      mobileFigure.textContent = story.visualMark.replace('\n', ' ');
+    }
     button.append(main, side, mobileFigure);
     button.addEventListener('pointerenter', (event) => {
       if (event.pointerType === 'touch') return;
@@ -441,22 +452,102 @@ function buildRows() {
       movePreview(event.clientX, event.clientY);
     }, { passive: true });
     button.addEventListener('pointerleave', hidePreview);
-    button.addEventListener('focus', () => {
-      previewPhoto.src = story.photo;
-      previewDither.src = story.photo.replace('-cover.webp', '-dither.png');
-      previewCaption.textContent = story.title;
-    });
+    button.addEventListener('focus', () => setPreviewStory(story));
     button.addEventListener('click', () => openStory(story, button));
     notesList.append(button);
   });
 }
 function showPreview(story, x, y) {
   preview.style.setProperty('--preview-rotation', `${PREVIEW_ROTATIONS[STORIES.indexOf(story)]}deg`);
-  previewPhoto.src = story.photo;
-  previewDither.src = story.photo.replace('-cover.webp', '-dither.png');
-  previewCaption.textContent = story.title;
+  setPreviewStory(story);
   preview.classList.add('is-visible');
   movePreview(x, y);
+}
+
+function drawCharacterBreak() {
+  const canvas = previewChaos;
+  const context = canvas.getContext('2d');
+  const width = canvas.width;
+  const height = canvas.height;
+  context.clearRect(0, 0, width, height);
+  try {
+    if (previewPhoto.complete && previewPhoto.naturalWidth) {
+      const scale = Math.max(width / previewPhoto.naturalWidth, height / previewPhoto.naturalHeight);
+      const sw = width / scale;
+      const sh = height / scale;
+      context.drawImage(previewPhoto, (previewPhoto.naturalWidth - sw) / 2, (previewPhoto.naturalHeight - sh) / 2, sw, sh, 0, 0, width, height);
+    } else if (activePreviewStory?.visualMark) {
+      const artStyle = getComputedStyle(previewArt);
+      context.fillStyle = artStyle.backgroundColor || '#292929';
+      context.fillRect(0, 0, width, height);
+      context.fillStyle = artStyle.color;
+      context.font = `600 ${Math.min(42, width * .15)}px monospace`;
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      const lines = activePreviewStory.visualMark.split('\n');
+      lines.forEach((line, index) => context.fillText(line, width / 2, height / 2 + (index - (lines.length - 1) / 2) * 42));
+    }
+    context.globalAlpha = .42;
+    context.imageSmoothingEnabled = false;
+    const pixels = document.createElement('canvas');
+    pixels.width = 42;
+    pixels.height = 32;
+    pixels.getContext('2d').drawImage(canvas, 0, 0, pixels.width, pixels.height);
+    context.clearRect(0, 0, width, height);
+    context.drawImage(pixels, 0, 0, width, height);
+    context.globalAlpha = 1;
+  } catch { /* A source may still be loading as the pointer changes rows. */ }
+  const glyphs = '░▒▓█#%*+~<>/\\|{}[]!?';
+  context.font = '9px monospace';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  for (let y = 5; y < height; y += 9) {
+    for (let x = 5; x < width; x += 9) {
+      if (Math.random() < .72) continue;
+      const shade = Math.floor(Math.random() * 255);
+      context.fillStyle = `rgba(${shade},${shade},${shade},${.25 + Math.random() * .7})`;
+      context.fillText(glyphs[Math.floor(Math.random() * glyphs.length)], x + (Math.random() - .5) * 5, y + (Math.random() - .5) * 5);
+    }
+  }
+}
+
+function setPreviewStory(story) {
+  if (activePreviewStory?.id === story.id) return;
+  const token = ++previewSwapToken;
+  const hadPrevious = Boolean(activePreviewStory);
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const swap = () => {
+    if (token !== previewSwapToken) return;
+    previewCaption.textContent = story.title;
+    preview.classList.toggle('has-photo', Boolean(story.photo));
+    preview.classList.toggle('has-type-art', !story.photo);
+    previewArt.textContent = story.visualMark || '';
+    previewArt.dataset.tone = story.visualTone || '';
+    previewArt.setAttribute('aria-label', story.visualCaption || story.title);
+    previewDither.hidden = !story.photo;
+    if (story.photo) {
+      previewPhoto.src = story.photo;
+      previewDither.src = story.photo.replace('-cover.webp', '-dither.png');
+    } else {
+      previewPhoto.removeAttribute('src');
+      previewDither.removeAttribute('src');
+    }
+    previewChaos.classList.remove('is-breaking');
+    previewPhoto.classList.remove('is-breaking');
+    previewDither.classList.remove('is-breaking');
+    previewArt.classList.remove('is-breaking');
+    activePreviewStory = story;
+  };
+
+  if (!hadPrevious || reduceMotion) { swap(); return; }
+  drawCharacterBreak();
+  previewPhoto.classList.add('is-breaking');
+  previewDither.classList.add('is-breaking');
+  previewArt.classList.add('is-breaking');
+  previewChaos.classList.remove('is-breaking');
+  void previewChaos.offsetWidth;
+  previewChaos.classList.add('is-breaking');
+  window.setTimeout(swap, 145);
 }
 
 function movePreview(x, y) {
@@ -493,7 +584,32 @@ function sectionMarkup(section) {
 function renderStory(story) {
   articleShell.lang = story.lang || 'en';
   articleShell.classList.remove('is-ready');
-  articleShell.innerHTML = `<header class="article-cover"><img class="article-cover__photo" src="${escapeHTML(story.photo)}" alt="" fetchpriority="high"><span class="article-cover__shade"></span><span class="article-cover__dither"></span><p class="article-cover__caption">${escapeHTML(story.category)} · ${escapeHTML(story.year)}</p><p class="article-art-note">Visual study · not a project screenshot</p><div class="article-cover__headline"><h1>${escapeHTML(story.title)}</h1><p>${escapeHTML(story.deck)}</p></div><span class="article-scroll-cue">Read the note</span></header><div class="article-body"><div class="article-deck"><p class="eyebrow">${story.verb ? `Make it ${escapeHTML(story.verb)}` : 'Make it.'}</p><p>${escapeHTML(story.summary)}</p></div>${story.sections.map(sectionMarkup).join('')}<footer class="article-end"><span>MaxLananas · Guadeloupe</span><a href="#notes" data-close-story>Back to all notes <img src="/assets/icons/arrow-up-right.svg" alt=""></a></footer></div>`;
+  const coverVisual = story.photo
+    ? `<img class="article-cover__photo" src="${escapeHTML(story.photo)}" alt="" fetchpriority="high"><span class="article-cover__dither"></span>`
+    : `<div class="article-cover__type" data-tone="${escapeHTML(story.visualTone || '')}" aria-label="${escapeHTML(story.visualCaption || story.title)}">${escapeHTML(story.visualMark || story.title).replaceAll('\n', '<br>')}<small>${escapeHTML(story.visualCaption || '')}</small></div>`;
+  articleShell.innerHTML = `<header class="article-cover" data-tone="${escapeHTML(story.visualTone || '')}">${coverVisual}<span class="article-cover__shade"></span><p class="article-cover__caption">${escapeHTML(story.category)} · ${escapeHTML(story.year)}</p><div class="article-cover__headline"><h1>${escapeHTML(story.title)}</h1><p>${escapeHTML(story.deck)}</p></div><span class="article-scroll-cue">Read the note</span></header><div class="article-body"><div class="article-deck"><p class="eyebrow">${story.verb ? `Make it ${escapeHTML(story.verb)}` : 'Make it.'}</p><p>${escapeHTML(story.summary)}</p></div>${story.sections.map(sectionMarkup).join('')}<footer class="article-end"><span>MaxLananas · Guadeloupe</span><a href="#notes" data-close-story>Back to all notes <img src="/assets/icons/arrow-up-right.svg" alt=""></a></footer></div>`;
+}
+
+function addTransitionType(story, fromRect, toRect, reverse = false) {
+  if (prefersReducedMotion) return Promise.resolve();
+  const card = document.createElement('div');
+  card.className = 'article-transition-type';
+  card.dataset.tone = story.visualTone || '';
+  const mark = document.createElement('span');
+  mark.innerHTML = escapeHTML(story.visualMark || story.title).replaceAll('\n', '<br>');
+  const caption = document.createElement('small');
+  caption.textContent = story.visualCaption || story.category;
+  card.append(mark, caption);
+  card.style.left = `${fromRect.left}px`;
+  card.style.top = `${fromRect.top}px`;
+  card.style.width = `${fromRect.width}px`;
+  card.style.height = `${fromRect.height}px`;
+  document.body.append(card);
+  const animation = card.animate([
+    { left: `${fromRect.left}px`, top: `${fromRect.top}px`, width: `${fromRect.width}px`, height: `${fromRect.height}px` },
+    { left: `${toRect.left}px`, top: `${toRect.top}px`, width: `${toRect.width}px`, height: `${toRect.height}px` },
+  ], { duration: 720, easing: 'cubic-bezier(.2,.72,.16,1)', fill: 'forwards' });
+  return animation.finished.catch(() => {}).then(() => card.remove());
 }
 
 function addTransitionImage(source, fromRect, toRect, reverse = false) {
@@ -533,7 +649,8 @@ async function openStory(story, trigger) {
   closeButton.focus({ preventScroll: true });
   const cover = articleShell.querySelector('.article-cover');
   const destination = cover.getBoundingClientRect();
-  await addTransitionImage(story.photo, origin, destination);
+  if (story.photo) await addTransitionImage(story.photo, origin, destination);
+  else await addTransitionType(story, origin, destination);
   articleShell.classList.add('is-ready');
   storyTransitioning = false;
   closeButton.disabled = false;
@@ -549,7 +666,10 @@ async function closeStory(animate = true) {
   const from = cover?.getBoundingClientRect();
   let to = activeTrigger?.getBoundingClientRect();
   if (!to || to.bottom < 0 || to.top > window.innerHeight) to = { left: window.innerWidth / 2 - 110, top: window.innerHeight / 2 - 82, width: 220, height: 164 };
-  if (animate && activeStory && from) await addTransitionImage(activeStory.photo, from, to, true);
+  if (animate && activeStory && from) {
+    if (activeStory.photo) await addTransitionImage(activeStory.photo, from, to, true);
+    else await addTransitionType(activeStory, from, to, true);
+  }
   articleDialog.close();
   document.body.classList.remove('is-article-open');
   activeTrigger?.focus({ preventScroll: true });
