@@ -10,7 +10,9 @@
   <meta property="og:type" content="website">
   <title>MaxLananas — Designer & Developer</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/vendor/lenis.css">
   <link rel="stylesheet" href="/style.css">
+  <script src="/assets/vendor/lenis.min.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -36,7 +38,7 @@
 
       <h1 class="hero-title" id="intro-title">Making things<br>that feel right.</h1>
       <p class="hero-note">Helping small teams and curious people work out how a product should look, behave — and feel a tiny bit better.</p>
-      <a class="hero-scroll" href="#notes" aria-label="Scroll to Notes"><span>Scroll to explore</span><i aria-hidden="true"></i></a>
+      <a class="hero-scroll" href="#notes" aria-label="Scroll sideways to Notes"><span>Scroll sideways to explore</span><i aria-hidden="true"></i></a>
     </section>
 
     <section class="notes-page" id="notes" aria-labelledby="notes-title">
@@ -64,19 +66,29 @@
         <div class="archive-note">
           <span class="archive-mark" aria-hidden="true">m.</span>
           <div><span class="eyebrow">End of this edition</span><p>More notes are still taking shape.</p></div>
-          <a href="#top" class="back-to-top">Back to the beginning <span aria-hidden="true">↑</span></a>
+          <a href="#top" class="back-to-top">Back to the beginning <img src="/assets/icons/arrow-up.svg" alt=""></a>
         </div>
       </footer>
     </section>
   </main>
 
+  <nav class="scroll-controls" aria-label="Horizontal page controls">
+    <button type="button" class="scroll-control" data-scroll-prev aria-label="Scroll left">
+      <img src="/assets/icons/arrow-left.svg" alt="">
+    </button>
+    <span class="scroll-position" role="progressbar" aria-label="Horizontal page progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
+    <button type="button" class="scroll-control" data-scroll-next aria-label="Scroll right">
+      <img src="/assets/icons/arrow-right.svg" alt="">
+    </button>
+  </nav>
+
   <div class="cursor-preview" aria-hidden="true">
     <img class="cursor-preview__photo" alt="">
     <span class="cursor-preview__dither"></span>
-    <span class="cursor-preview__caption"><span></span><b>Open note <i aria-hidden="true">↗</i></b></span>
+    <span class="cursor-preview__caption"><span></span><b>Open note <img src="/assets/icons/arrow-up-right.svg" alt=""></b></span>
   </div>
 
-  <dialog class="article-dialog" aria-label="Project article">
+  <dialog class="article-dialog" aria-label="Project article" data-lenis-prevent>
     <button class="article-close" type="button" aria-label="Close article"><span aria-hidden="true">×</span><small>Close</small></button>
     <article class="article-shell"></article>
   </dialog>

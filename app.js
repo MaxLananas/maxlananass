@@ -302,7 +302,7 @@ const PRESS_LINKS = [
 const STORIES = [
   {
     id: 'fawe-bim', verb: 'fast.', title: 'FAWE-BIM', summary: 'WorldEdit and FastAsyncWorldEdit, rebuilt for Fabric.', category: 'Open source · Minecraft', year: '2026',
-    photo: 'assets/notes/fawe-bim.svg',
+    photo: 'assets/notes/fawe-cover.webp',
     deck: 'A familiar set of world-editing tools, rethought as a standalone Fabric mod — for builders who want to spend less time waiting and more time making.',
     sections: [
       { label: 'The idea', heading: 'Editing worlds, without the wait.', paragraphs: ['I wanted the fast, flexible editing workflow I knew from WorldEdit and FastAsyncWorldEdit to live directly in a Fabric mod — without a plugin loader, and without asking every player on a server to install a client mod.', 'FAWE-BIM is my independent reimplementation of that command set. It supports singleplayer and dedicated servers, and vanilla clients can join a modded server. It is not affiliated with or endorsed by either upstream project.'] },
@@ -312,7 +312,7 @@ const STORIES = [
   },
   {
     id: 'student-mobilisation', verb: 'beautiful.', title: 'La voix des élèves', summary: 'Ce que représenter les élèves m’a appris sur l’écoute et l’action.', category: 'Vie lycéenne · Guadeloupe', year: '2026', lang: 'fr',
-    photo: 'assets/notes/student-voice.svg',
+    photo: 'assets/notes/student-cover.webp',
     deck: 'Le récit d’une mobilisation vécue de l’intérieur : porter les préoccupations des élèves jusqu’aux personnes capables d’agir.',
     sections: [
       { label: 'Le départ', heading: 'Tout est parti du quotidien.', paragraphs: ['J’ai pris part à la mobilisation lycéenne en Guadeloupe comme représentant des élèves. Les préoccupations étaient concrètes : des salles trop chaudes, des bâtiments et des sanitaires à améliorer, des enseignants absents, des emplois du temps difficiles et le sentiment que les besoins du quotidien n’étaient pas entendus. Pour notre communauté scolaire, il s’agissait de faire entendre la voix de près de 900 élèves.', 'J’ai compris que représenter les autres, ce n’est pas parler à leur place. C’est écouter, repérer ce qui revient, puis formuler clairement ce qui attend encore une réponse.'] },
@@ -323,7 +323,7 @@ const STORIES = [
   },
   {
     id: 'gwadloup-alert', verb: 'consistent.', title: 'Gwadloup Alert', summary: 'A citizen reporting project that gives local incidents a place on the map.', category: 'Civic tech · Guadeloupe', year: '2026',
-    photo: 'assets/notes/gwadloup-alert.svg',
+    photo: 'assets/notes/gwadloup-cover.webp',
     deck: 'A small local platform built around a simple premise: when people can report what is happening around them, a clearer picture of the territory begins to emerge.',
     sections: [
       { label: 'The project', heading: 'Make local information visible.', paragraphs: ['I made Gwadloup Alert as a citizen-reporting map for Guadeloupe. It gives reports a shared place to be seen, instead of leaving each person with an isolated account of what is happening nearby.', 'The project has reached thousands of views, received many reports, and brought partnership enquiries, according to my own project analytics and correspondence. It has also been mentioned by a major Guadeloupean media outlet and by the Buzz’Actu WhatsApp channel. Those audience and press mentions are my account as the creator; I have not yet attached public analytics captures or archived links for every mention.'] },
@@ -333,7 +333,7 @@ const STORIES = [
   },
   {
     id: 'iprof', verb: 'carefully.', title: 'iProf, rethought', summary: 'An independent concept for a calmer, clearer teacher portal.', category: 'Interface design · Concept study', year: '2026',
-    photo: 'assets/notes/iprof.svg',
+    photo: 'assets/notes/iprof-cover.webp',
     deck: 'A personal interface-design exploration: how might a complex service feel clearer and more human without losing sight of the many tasks it supports?',
     sections: [
       { label: 'The question', heading: 'How might a complex service feel simple?', paragraphs: ['iProf brings together professional information, mobility, documents and communication. This independent concept study explores a calmer structure: a dashboard for what matters now, predictable navigation, and page layouts that leave room to understand the next step.', 'The goal is not to remove complexity by hiding it. It is to make the service’s structure easier to read, and to make the important actions easier to find.'] },
@@ -342,7 +342,7 @@ const STORIES = [
   },
   {
     id: 'colorflow', verb: 'timeless.', title: 'Colorflow', summary: 'A small creative tool in the Minecraft universe.', category: 'Creative tool · Minecraft', year: '2025',
-    photo: 'assets/notes/colorflow.svg',
+    photo: 'assets/notes/colorflow-cover.webp',
     deck: 'A personal experiment in bringing a creative workflow into a place people already know: a world made of blocks, colour and possibility.',
     sections: [
       { label: 'A tool', heading: 'Let the idea stay in focus.', paragraphs: ['Colorflow is a creative tool project for Minecraft. I wanted its identity to feel at home in a playful, block-built world, while keeping the interface itself clear enough to get out of the way.', 'This entry keeps the original portfolio description intentionally concise: a creative tool, made around Minecraft. The project page is the source for its current features and availability.'] },
@@ -351,7 +351,7 @@ const STORIES = [
   },
   {
     id: 'built-worlds', verb: 'soulful.', title: 'Built worlds', summary: 'A community project, made block by block.', category: 'Minecraft · Community', year: 'Ongoing',
-    photo: 'assets/notes/built-worlds.svg',
+    photo: 'assets/notes/built-worlds-cover.webp',
     deck: 'Some digital places are not designed by one person. They grow through shared effort, one careful decision and one block at a time.',
     sections: [
       { label: 'The feeling', heading: 'A world belongs to its builders.', paragraphs: ['Built worlds is my note for the collaborative side of Minecraft: the long, patient work of making places together. A single structure is a detail; a shared landscape becomes a record of everyone who helped shape it.', 'The original portfolio points to BuildTheEarth, a community project. This page does not claim an official role or affiliation; it is a reflection on the kind of communal making that keeps bringing me back to the game.'] },
@@ -360,7 +360,7 @@ const STORIES = [
   },
   {
     id: 'riptide', verb: '', title: 'Riptide', summary: 'A web experiment that started with a simple question.', category: 'Open source · Web app', year: '2025',
-    photo: 'assets/notes/riptide.svg',
+    photo: 'assets/notes/riptide-cover.webp',
     deck: 'Make it. Then see what it becomes. Riptide is a small web project from a longer collection of experiments and useful things.',
     sections: [
       { label: 'The experiment', heading: 'Begin before you have every answer.', paragraphs: ['Riptide began as a web-app experiment: make a real thing, put it in the world, and let the next question come from using it. The existing portfolio describes it as an open-source web app.', 'Rather than inventing a feature list here, this note points directly to the live project. The idea behind the last line of the list is simple: make it, then keep learning from it.'] },
@@ -387,21 +387,42 @@ function escapeHTML(value) {
 }
 
 function buildRows() {
-  STORIES.forEach((story) => {
+  const rotations = [-2.8, 1.8, -1.4, 2.5, -2, 1.25, -1.8];
+  STORIES.forEach((story, index) => {
     const button = document.createElement('button');
     button.className = 'note-row';
     button.type = 'button';
     button.dataset.story = story.id;
+    button.style.setProperty('--card-rotation', `${rotations[index]}deg`);
     button.setAttribute('aria-label', `Open ${story.verb ? `Make it ${story.verb} — ` : ''}${story.title}`);
+
+    const artwork = document.createElement('span');
+    artwork.className = 'note-row__artwork';
+    artwork.setAttribute('aria-hidden', 'true');
+    const image = document.createElement('img');
+    image.className = 'note-row__photo';
+    image.src = story.photo;
+    image.alt = '';
+    image.loading = index < 2 ? 'eager' : 'lazy';
+    image.decoding = 'async';
+    const dither = document.createElement('img');
+    dither.className = 'note-row__dither';
+    dither.src = story.photo.replace('-cover.webp', '-dither.png');
+    dither.alt = '';
+    dither.loading = index < 2 ? 'eager' : 'lazy';
+    const artworkLabel = document.createElement('span');
+    artworkLabel.className = 'note-row__art-label';
+    artworkLabel.textContent = 'Original visual study';
+    artwork.append(image, dither, artworkLabel);
 
     const main = document.createElement('span');
     main.className = 'note-row__main';
     const prefix = document.createElement('span');
     prefix.className = 'note-row__prefix';
-    prefix.textContent = 'Make it';
+    prefix.textContent = story.verb ? 'Make it' : 'Explore';
     const title = document.createElement('span');
     title.className = 'note-row__title';
-    title.textContent = story.verb;
+    title.textContent = story.verb || story.title;
     main.append(prefix, title);
 
     const side = document.createElement('span');
@@ -416,23 +437,18 @@ function buildRows() {
     project.textContent = story.title;
     const type = document.createElement('span');
     type.className = 'note-row__category';
-    type.textContent = story.category;
+    type.textContent = `${story.category} · ${story.year}`;
     const arrow = document.createElement('span');
     arrow.className = 'note-row__arrow';
     arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '↗';
+    const icon = document.createElement('img');
+    icon.src = '/assets/icons/arrow-up-right.svg';
+    icon.alt = '';
+    arrow.append(icon);
     meta.append(project, type, arrow);
     side.append(summary, meta);
+    button.append(artwork, main, side);
 
-    const mobileFigure = document.createElement('span');
-    mobileFigure.className = 'note-row__mobile-image';
-    mobileFigure.setAttribute('aria-hidden', 'true');
-    const mobileImage = document.createElement('img');
-    mobileImage.src = story.photo;
-    mobileImage.alt = '';
-    mobileImage.loading = 'lazy';
-    mobileFigure.append(mobileImage);
-    button.append(main, side, mobileFigure);
     button.addEventListener('pointerenter', (event) => {
       if (event.pointerType === 'touch') return;
       showPreview(story, event.clientX, event.clientY);
@@ -475,7 +491,7 @@ function placePreview() {
 function hidePreview() { preview.classList.remove('is-visible'); }
 
 function linkMarkup(link) {
-  return `<a class="article-link" href="${escapeHTML(link.url)}" target="_blank" rel="noreferrer"><span>${escapeHTML(link.label)}</span><span aria-hidden="true">↗</span></a>`;
+  return `<a class="article-link" href="${escapeHTML(link.url)}" target="_blank" rel="noreferrer"><span>${escapeHTML(link.label)}</span><span class="article-link__icon" aria-hidden="true"><img src="/assets/icons/arrow-up-right.svg" alt=""></span></a>`;
 }
 
 function sectionMarkup(section) {
@@ -483,7 +499,7 @@ function sectionMarkup(section) {
   const quote = section.quote ? `<blockquote class="article-pullquote">${escapeHTML(section.quote)}</blockquote>` : '';
   const links = section.links?.length ? `<div class="article-links">${section.links.map(linkMarkup).join('')}</div>` : '';
   const sources = section.sources?.length
-    ? `<div class="article-sources">${section.sources.map((source) => `<a href="${escapeHTML(source.url)}" target="_blank" rel="noreferrer"><span>${escapeHTML(source.label)}</span><span>${escapeHTML(source.outlet)} ↗</span></a>`).join('')}</div>`
+    ? `<div class="article-sources">${section.sources.map((source) => `<a href="${escapeHTML(source.url)}" target="_blank" rel="noreferrer"><span>${escapeHTML(source.label)}</span><span>${escapeHTML(source.outlet)} <img src="/assets/icons/arrow-up-right.svg" alt=""></span></a>`).join('')}</div>`
     : '';
   const note = section.note ? `<p class="article-note">${escapeHTML(section.note)}</p>` : '';
   return `<section class="article-section"><p class="article-section__label">${escapeHTML(section.label)}</p><div class="article-section__content"><h2>${escapeHTML(section.heading)}</h2>${paragraphs}${quote}${links}${sources}${note}</div></section>`;
@@ -492,7 +508,7 @@ function sectionMarkup(section) {
 function renderStory(story) {
   articleShell.lang = story.lang || 'en';
   articleShell.classList.remove('is-ready');
-  articleShell.innerHTML = `<header class="article-cover"><img class="article-cover__photo" src="${escapeHTML(story.photo)}" alt="" fetchpriority="high"><span class="article-cover__shade"></span><span class="article-cover__dither"></span><p class="article-cover__caption">${escapeHTML(story.category)} · ${escapeHTML(story.year)}</p><p class="article-art-note">Visual study · not a project screenshot</p><div class="article-cover__headline"><h1>${escapeHTML(story.title)}</h1><p>${escapeHTML(story.deck)}</p></div><span class="article-scroll-cue">Read the note</span></header><div class="article-body"><div class="article-deck"><p class="eyebrow">${story.verb ? `Make it ${escapeHTML(story.verb)}` : 'Make it.'}</p><p>${escapeHTML(story.summary)}</p></div>${story.sections.map(sectionMarkup).join('')}<footer class="article-end"><span>MaxLananas · Guadeloupe</span><a href="#notes" data-close-story>Back to all notes ↗</a></footer></div>`;
+  articleShell.innerHTML = `<header class="article-cover"><img class="article-cover__photo" src="${escapeHTML(story.photo)}" alt="" fetchpriority="high"><span class="article-cover__shade"></span><span class="article-cover__dither"></span><p class="article-cover__caption">${escapeHTML(story.category)} · ${escapeHTML(story.year)}</p><p class="article-art-note">Visual study · not a project screenshot</p><div class="article-cover__headline"><h1>${escapeHTML(story.title)}</h1><p>${escapeHTML(story.deck)}</p></div><span class="article-scroll-cue">Read the note</span></header><div class="article-body"><div class="article-deck"><p class="eyebrow">${story.verb ? `Make it ${escapeHTML(story.verb)}` : 'Make it.'}</p><p>${escapeHTML(story.summary)}</p></div>${story.sections.map(sectionMarkup).join('')}<footer class="article-end"><span>MaxLananas · Guadeloupe</span><a href="#notes" data-close-story>Back to all notes <img src="/assets/icons/arrow-up-right.svg" alt=""></a></footer></div>`;
 }
 
 function addTransitionImage(source, fromRect, toRect, reverse = false) {
@@ -517,9 +533,8 @@ function addTransitionImage(source, fromRect, toRect, reverse = false) {
 
 async function openStory(story, trigger) {
   if (articleDialog.open) return;
-  const previewRect = preview.classList.contains('is-visible') ? preview.getBoundingClientRect() : null;
-  const mobileThumb = trigger.querySelector('.note-row__mobile-image')?.getBoundingClientRect();
-  const origin = previewRect?.width ? previewRect : (mobileThumb?.width ? mobileThumb : trigger.getBoundingClientRect());
+  const artworkRect = trigger.querySelector('.note-row__artwork')?.getBoundingClientRect();
+  const origin = artworkRect?.width ? artworkRect : trigger.getBoundingClientRect();
   activeStory = story;
   activeTrigger = trigger;
   storyTransitioning = true;
@@ -570,13 +585,37 @@ articleDialog.addEventListener('click', (event) => {
   }
 });
 
-/* The four existing home links become one centered capsule once you leave the
-   first screen. It is the only navigation chrome: no second top bar appears. */
+/* Horizontal Lenis: vertical mouse-wheel gestures are intentionally mapped to
+   the X axis; touch and trackpads keep their natural horizontal direction. */
+let horizontalLenis = null;
+if (!prefersReducedMotion && window.Lenis) {
+  horizontalLenis = new window.Lenis({
+    orientation: 'horizontal',
+    gestureOrientation: 'both',
+    syncTouch: true,
+    smoothWheel: true,
+    wheelMultiplier: 0.9,
+    touchMultiplier: 1,
+    lerp: 0.085,
+    anchors: true,
+    autoRaf: true,
+    respectReducedMotion: true,
+  });
+} else if (prefersReducedMotion) {
+  window.addEventListener('wheel', (event) => {
+    if (articleDialog.open || event.ctrlKey || Math.abs(event.deltaY) < Math.abs(event.deltaX)) return;
+    event.preventDefault();
+    window.scrollBy({ left: event.deltaY, behavior: 'instant' });
+  }, { passive: false });
+}
+
+/* The four existing home links become a centered capsule after horizontal
+   travel, retaining the original navigation without adding another top bar. */
 const heroNav = document.querySelector('.hero-nav');
 const heroPanel = document.querySelector('.panel--intro');
 let dockFrame = 0;
 function syncNavigationDock() {
-  const docked = window.scrollY > Math.max(72, window.innerHeight * .3);
+  const docked = window.scrollX > Math.max(72, window.innerWidth * .3);
   heroNav.classList.toggle('is-docked', docked);
   heroPanel.classList.toggle('has-docked-nav', docked);
 }
@@ -589,6 +628,27 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 window.addEventListener('resize', syncNavigationDock);
 syncNavigationDock();
+
+const scrollPosition = document.querySelector('.scroll-position');
+function syncScrollControls() {
+  const limit = Math.max(1, document.documentElement.scrollWidth - window.innerWidth);
+  const progress = clamp(window.scrollX / limit, 0, 1);
+  scrollPosition.style.setProperty('--scroll-progress', `${progress * 100}%`);
+  scrollPosition.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+  document.querySelector('[data-scroll-prev]').disabled = window.scrollX < 2;
+  document.querySelector('[data-scroll-next]').disabled = window.scrollX >= limit - 2;
+}
+function scrollHorizontally(direction) {
+  const amount = Math.max(280, window.innerWidth * 0.78) * direction;
+  const target = clamp(window.scrollX + amount, 0, document.documentElement.scrollWidth - window.innerWidth);
+  if (horizontalLenis) horizontalLenis.scrollTo(target, { duration: 1.05 });
+  else window.scrollTo({ left: target, behavior: prefersReducedMotion ? 'instant' : 'smooth' });
+}
+document.querySelector('[data-scroll-prev]').addEventListener('click', () => scrollHorizontally(-1));
+document.querySelector('[data-scroll-next]').addEventListener('click', () => scrollHorizontally(1));
+window.addEventListener('scroll', syncScrollControls, { passive: true });
+window.addEventListener('resize', syncScrollControls);
+syncScrollControls();
 
 buildRows();
 const field = document.querySelector('.field');
