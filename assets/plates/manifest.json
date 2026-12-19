@@ -1,0 +1,1022 @@
+[
+  {
+    "slug": "storm-01",
+    "alt": "Storm cell over the bay, high contrast",
+    "palette": "blue",
+    "colors": [
+      "#070a3d",
+      "#2026c9",
+      "#7c82f5",
+      "#eef0ff"
+    ],
+    "mode": "ordered",
+    "width": 422,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 78
+    },
+    "dither": {
+      "src": "storm-01-dither.png",
+      "width": 216,
+      "height": 384,
+      "bytes": 4118
+    },
+    "photo": {
+      "src": "storm-01.webp",
+      "width": 422,
+      "height": 750,
+      "bytes": 11500
+    }
+  },
+  {
+    "slug": "storm-02",
+    "alt": "Undulating storm cloud shelf",
+    "palette": "blue",
+    "colors": [
+      "#070a3d",
+      "#2026c9",
+      "#7c82f5",
+      "#eef0ff"
+    ],
+    "mode": "atkinson",
+    "width": 1125,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 29
+    },
+    "dither": {
+      "src": "storm-02-dither.png",
+      "width": 216,
+      "height": 144,
+      "bytes": 3030
+    },
+    "photo": {
+      "src": "storm-02.webp",
+      "width": 1125,
+      "height": 750,
+      "bytes": 52656
+    }
+  },
+  {
+    "slug": "storm-03",
+    "alt": "Lightning through a cloud bank",
+    "palette": "blue",
+    "colors": [
+      "#070a3d",
+      "#2026c9",
+      "#7c82f5",
+      "#eef0ff"
+    ],
+    "mode": "sierra",
+    "width": 375,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 88
+    },
+    "dither": {
+      "src": "storm-03-dither.png",
+      "width": 216,
+      "height": 432,
+      "bytes": 11566
+    },
+    "photo": {
+      "src": "storm-03.webp",
+      "width": 375,
+      "height": 750,
+      "bytes": 20054
+    }
+  },
+  {
+    "slug": "storm-04",
+    "alt": "Backlit anvil cloud",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "dizzy",
+    "width": 406,
+    "height": 612,
+    "grid": {
+      "cols": 44,
+      "rows": 66
+    },
+    "dither": {
+      "src": "storm-04-dither.png",
+      "width": 216,
+      "height": 326,
+      "bytes": 8591
+    },
+    "photo": {
+      "src": "storm-04.webp",
+      "width": 406,
+      "height": 612,
+      "bytes": 7978
+    }
+  },
+  {
+    "slug": "cloud-01",
+    "alt": "Wispy cirrus over pale sky",
+    "palette": "blue",
+    "colors": [
+      "#070a3d",
+      "#2026c9",
+      "#7c82f5",
+      "#eef0ff"
+    ],
+    "mode": "ordered",
+    "width": 500,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 66
+    },
+    "dither": {
+      "src": "cloud-01-dither.png",
+      "width": 216,
+      "height": 324,
+      "bytes": 2411
+    },
+    "photo": {
+      "src": "cloud-01.webp",
+      "width": 500,
+      "height": 750,
+      "bytes": 4374
+    }
+  },
+  {
+    "slug": "cloud-02",
+    "alt": "Cumulus stack",
+    "palette": "blue",
+    "colors": [
+      "#070a3d",
+      "#2026c9",
+      "#7c82f5",
+      "#eef0ff"
+    ],
+    "mode": "atkinson",
+    "width": 500,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 66
+    },
+    "dither": {
+      "src": "cloud-02-dither.png",
+      "width": 216,
+      "height": 324,
+      "bytes": 11701
+    },
+    "photo": {
+      "src": "cloud-02.webp",
+      "width": 500,
+      "height": 750,
+      "bytes": 7770
+    }
+  },
+  {
+    "slug": "cloud-03",
+    "alt": "Scattered cloud field",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "floyd_steinberg",
+    "width": 500,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 66
+    },
+    "dither": {
+      "src": "cloud-03-dither.png",
+      "width": 216,
+      "height": 324,
+      "bytes": 5346
+    },
+    "photo": {
+      "src": "cloud-03.webp",
+      "width": 500,
+      "height": 750,
+      "bytes": 6024
+    }
+  },
+  {
+    "slug": "cloud-04",
+    "alt": "Soft cloudbank",
+    "palette": "lime",
+    "colors": [
+      "#12300a",
+      "#3f7a16",
+      "#a8ef25",
+      "#f2ffd0"
+    ],
+    "mode": "ordered",
+    "width": 500,
+    "height": 333,
+    "grid": {
+      "cols": 44,
+      "rows": 29
+    },
+    "dither": {
+      "src": "cloud-04-dither.png",
+      "width": 216,
+      "height": 144,
+      "bytes": 1070
+    },
+    "photo": {
+      "src": "cloud-04.webp",
+      "width": 500,
+      "height": 333,
+      "bytes": 3018
+    }
+  },
+  {
+    "slug": "cloud-05",
+    "alt": "Bright cumulus",
+    "palette": "blue",
+    "colors": [
+      "#070a3d",
+      "#2026c9",
+      "#7c82f5",
+      "#eef0ff"
+    ],
+    "mode": "stucki",
+    "width": 500,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 66
+    },
+    "dither": {
+      "src": "cloud-05-dither.png",
+      "width": 216,
+      "height": 324,
+      "bytes": 10201
+    },
+    "photo": {
+      "src": "cloud-05.webp",
+      "width": 500,
+      "height": 750,
+      "bytes": 11304
+    }
+  },
+  {
+    "slug": "statue-01",
+    "alt": "Marble head, classical profile",
+    "palette": "mono",
+    "colors": [
+      "#000000",
+      "#3a3a3a",
+      "#a3a3a3",
+      "#ffffff"
+    ],
+    "mode": "floyd_steinberg",
+    "width": 500,
+    "height": 500,
+    "grid": {
+      "cols": 44,
+      "rows": 44
+    },
+    "dither": {
+      "src": "statue-01-dither.png",
+      "width": 216,
+      "height": 216,
+      "bytes": 6473
+    },
+    "photo": {
+      "src": "statue-01.webp",
+      "width": 500,
+      "height": 500,
+      "bytes": 29286
+    }
+  },
+  {
+    "slug": "statue-02",
+    "alt": "Bearded marble god",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "atkinson",
+    "width": 500,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 66
+    },
+    "dither": {
+      "src": "statue-02-dither.png",
+      "width": 216,
+      "height": 324,
+      "bytes": 9599
+    },
+    "photo": {
+      "src": "statue-02.webp",
+      "width": 500,
+      "height": 750,
+      "bytes": 31012
+    }
+  },
+  {
+    "slug": "statue-03",
+    "alt": "Michelangelo study",
+    "palette": "mono",
+    "colors": [
+      "#000000",
+      "#3a3a3a",
+      "#a3a3a3",
+      "#ffffff"
+    ],
+    "mode": "ordered",
+    "width": 500,
+    "height": 756,
+    "grid": {
+      "cols": 44,
+      "rows": 67
+    },
+    "dither": {
+      "src": "statue-03-dither.png",
+      "width": 216,
+      "height": 327,
+      "bytes": 6327
+    },
+    "photo": {
+      "src": "statue-03.webp",
+      "width": 500,
+      "height": 756,
+      "bytes": 35540
+    }
+  },
+  {
+    "slug": "statue-04",
+    "alt": "Marble face in soft light",
+    "palette": "mono",
+    "colors": [
+      "#000000",
+      "#3a3a3a",
+      "#a3a3a3",
+      "#ffffff"
+    ],
+    "mode": "sierra",
+    "width": 500,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 66
+    },
+    "dither": {
+      "src": "statue-04-dither.png",
+      "width": 216,
+      "height": 324,
+      "bytes": 2712
+    },
+    "photo": {
+      "src": "statue-04.webp",
+      "width": 500,
+      "height": 750,
+      "bytes": 10592
+    }
+  },
+  {
+    "slug": "statue-05",
+    "alt": "Sculpture profile",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "floyd_steinberg",
+    "width": 500,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 66
+    },
+    "dither": {
+      "src": "statue-05-dither.png",
+      "width": 216,
+      "height": 324,
+      "bytes": 9777
+    },
+    "photo": {
+      "src": "statue-05.webp",
+      "width": 500,
+      "height": 750,
+      "bytes": 19394
+    }
+  },
+  {
+    "slug": "chamber-01",
+    "alt": "Press gallery interior",
+    "palette": "mono",
+    "colors": [
+      "#000000",
+      "#3a3a3a",
+      "#a3a3a3",
+      "#ffffff"
+    ],
+    "mode": "atkinson",
+    "width": 342,
+    "height": 135,
+    "grid": {
+      "cols": 44,
+      "rows": 17
+    },
+    "dither": {
+      "src": "chamber-01-dither.png",
+      "width": 216,
+      "height": 85,
+      "bytes": 3249
+    },
+    "photo": {
+      "src": "chamber-01.webp",
+      "width": 342,
+      "height": 135,
+      "bytes": 11772
+    }
+  },
+  {
+    "slug": "chamber-02",
+    "alt": "Press gallery interior",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "ordered",
+    "width": 342,
+    "height": 135,
+    "grid": {
+      "cols": 44,
+      "rows": 17
+    },
+    "dither": {
+      "src": "chamber-02-dither.png",
+      "width": 216,
+      "height": 85,
+      "bytes": 2858
+    },
+    "photo": {
+      "src": "chamber-02.webp",
+      "width": 342,
+      "height": 135,
+      "bytes": 11772
+    }
+  },
+  {
+    "slug": "chamber-03",
+    "alt": "Press conference",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "atkinson",
+    "width": 180,
+    "height": 135,
+    "grid": {
+      "cols": 44,
+      "rows": 33
+    },
+    "dither": {
+      "src": "chamber-03-dither.png",
+      "width": 216,
+      "height": 162,
+      "bytes": 4968
+    },
+    "photo": {
+      "src": "chamber-03.webp",
+      "width": 180,
+      "height": 135,
+      "bytes": 5662
+    }
+  },
+  {
+    "slug": "paper-01",
+    "alt": "Crumpled vermilion paper",
+    "palette": "rust",
+    "colors": [
+      "#250c05",
+      "#8a3a1d",
+      "#e0763f",
+      "#ffe6d2"
+    ],
+    "mode": "ordered",
+    "width": 1200,
+    "height": 675,
+    "grid": {
+      "cols": 44,
+      "rows": 25
+    },
+    "dither": {
+      "src": "paper-01-dither.png",
+      "width": 216,
+      "height": 121,
+      "bytes": 2730
+    },
+    "photo": {
+      "src": "paper-01.webp",
+      "width": 1200,
+      "height": 675,
+      "bytes": 43124
+    }
+  },
+  {
+    "slug": "paper-02",
+    "alt": "Crumpled pink paper",
+    "palette": "rust",
+    "colors": [
+      "#250c05",
+      "#8a3a1d",
+      "#e0763f",
+      "#ffe6d2"
+    ],
+    "mode": "sierra",
+    "width": 500,
+    "height": 281,
+    "grid": {
+      "cols": 44,
+      "rows": 25
+    },
+    "dither": {
+      "src": "paper-02-dither.png",
+      "width": 216,
+      "height": 121,
+      "bytes": 3260
+    },
+    "photo": {
+      "src": "paper-02.webp",
+      "width": 500,
+      "height": 281,
+      "bytes": 7858
+    }
+  },
+  {
+    "slug": "paper-03",
+    "alt": "Crumpled black paper",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "floyd_steinberg",
+    "width": 500,
+    "height": 375,
+    "grid": {
+      "cols": 44,
+      "rows": 33
+    },
+    "dither": {
+      "src": "paper-03-dither.png",
+      "width": 216,
+      "height": 162,
+      "bytes": 4013
+    },
+    "photo": {
+      "src": "paper-03.webp",
+      "width": 500,
+      "height": 375,
+      "bytes": 5926
+    }
+  },
+  {
+    "slug": "paper-04",
+    "alt": "White crumpled paper",
+    "palette": "mono",
+    "colors": [
+      "#000000",
+      "#3a3a3a",
+      "#a3a3a3",
+      "#ffffff"
+    ],
+    "mode": "atkinson",
+    "width": 500,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 66
+    },
+    "dither": {
+      "src": "paper-04-dither.png",
+      "width": 216,
+      "height": 324,
+      "bytes": 10243
+    },
+    "photo": {
+      "src": "paper-04.webp",
+      "width": 500,
+      "height": 750,
+      "bytes": 42808
+    }
+  },
+  {
+    "slug": "paper-05",
+    "alt": "Crumpled kraft paper",
+    "palette": "rust",
+    "colors": [
+      "#250c05",
+      "#8a3a1d",
+      "#e0763f",
+      "#ffe6d2"
+    ],
+    "mode": "dizzy",
+    "width": 500,
+    "height": 333,
+    "grid": {
+      "cols": 44,
+      "rows": 29
+    },
+    "dither": {
+      "src": "paper-05-dither.png",
+      "width": 216,
+      "height": 144,
+      "bytes": 7463
+    },
+    "photo": {
+      "src": "paper-05.webp",
+      "width": 500,
+      "height": 333,
+      "bytes": 14948
+    }
+  },
+  {
+    "slug": "keys-01",
+    "alt": "Retro keyboard with coloured caps",
+    "palette": "lime",
+    "colors": [
+      "#12300a",
+      "#3f7a16",
+      "#a8ef25",
+      "#f2ffd0"
+    ],
+    "mode": "ordered",
+    "width": 1125,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 29
+    },
+    "dither": {
+      "src": "keys-01-dither.png",
+      "width": 216,
+      "height": 144,
+      "bytes": 3200
+    },
+    "photo": {
+      "src": "keys-01.webp",
+      "width": 1125,
+      "height": 750,
+      "bytes": 93042
+    }
+  },
+  {
+    "slug": "keys-02",
+    "alt": "Enter key, LED lit",
+    "palette": "lime",
+    "colors": [
+      "#12300a",
+      "#3f7a16",
+      "#a8ef25",
+      "#f2ffd0"
+    ],
+    "mode": "atkinson",
+    "width": 500,
+    "height": 333,
+    "grid": {
+      "cols": 44,
+      "rows": 29
+    },
+    "dither": {
+      "src": "keys-02-dither.png",
+      "width": 216,
+      "height": 144,
+      "bytes": 3785
+    },
+    "photo": {
+      "src": "keys-02.webp",
+      "width": 500,
+      "height": 333,
+      "bytes": 24296
+    }
+  },
+  {
+    "slug": "keys-03",
+    "alt": "Colourful mechanical keys",
+    "palette": "lime",
+    "colors": [
+      "#12300a",
+      "#3f7a16",
+      "#a8ef25",
+      "#f2ffd0"
+    ],
+    "mode": "sierra",
+    "width": 500,
+    "height": 317,
+    "grid": {
+      "cols": 44,
+      "rows": 28
+    },
+    "dither": {
+      "src": "keys-03-dither.png",
+      "width": 216,
+      "height": 137,
+      "bytes": 3076
+    },
+    "photo": {
+      "src": "keys-03.webp",
+      "width": 500,
+      "height": 317,
+      "bytes": 21998
+    }
+  },
+  {
+    "slug": "keys-04",
+    "alt": "Vintage keyboard on monitor",
+    "palette": "lime",
+    "colors": [
+      "#12300a",
+      "#3f7a16",
+      "#a8ef25",
+      "#f2ffd0"
+    ],
+    "mode": "floyd_steinberg",
+    "width": 500,
+    "height": 333,
+    "grid": {
+      "cols": 44,
+      "rows": 29
+    },
+    "dither": {
+      "src": "keys-04-dither.png",
+      "width": 216,
+      "height": 144,
+      "bytes": 4819
+    },
+    "photo": {
+      "src": "keys-04.webp",
+      "width": 500,
+      "height": 333,
+      "bytes": 36648
+    }
+  },
+  {
+    "slug": "bloom-01",
+    "alt": "Black and white blossoms",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "atkinson",
+    "width": 563,
+    "height": 750,
+    "grid": {
+      "cols": 44,
+      "rows": 59
+    },
+    "dither": {
+      "src": "bloom-01-dither.png",
+      "width": 216,
+      "height": 288,
+      "bytes": 9824
+    },
+    "photo": {
+      "src": "bloom-01.webp",
+      "width": 563,
+      "height": 750,
+      "bytes": 46284
+    }
+  },
+  {
+    "slug": "bloom-02",
+    "alt": "African daisy",
+    "palette": "rust",
+    "colors": [
+      "#250c05",
+      "#8a3a1d",
+      "#e0763f",
+      "#ffe6d2"
+    ],
+    "mode": "ordered",
+    "width": 500,
+    "height": 375,
+    "grid": {
+      "cols": 44,
+      "rows": 33
+    },
+    "dither": {
+      "src": "bloom-02-dither.png",
+      "width": 216,
+      "height": 162,
+      "bytes": 3860
+    },
+    "photo": {
+      "src": "bloom-02.webp",
+      "width": 500,
+      "height": 375,
+      "bytes": 23968
+    }
+  },
+  {
+    "slug": "bloom-03",
+    "alt": "Marigold",
+    "palette": "rust",
+    "colors": [
+      "#250c05",
+      "#8a3a1d",
+      "#e0763f",
+      "#ffe6d2"
+    ],
+    "mode": "sierra",
+    "width": 500,
+    "height": 478,
+    "grid": {
+      "cols": 44,
+      "rows": 42
+    },
+    "dither": {
+      "src": "bloom-03-dither.png",
+      "width": 216,
+      "height": 206,
+      "bytes": 2879
+    },
+    "photo": {
+      "src": "bloom-03.webp",
+      "width": 500,
+      "height": 478,
+      "bytes": 13956
+    }
+  },
+  {
+    "slug": "bloom-04",
+    "alt": "Cherry blossoms",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "floyd_steinberg",
+    "width": 500,
+    "height": 667,
+    "grid": {
+      "cols": 44,
+      "rows": 59
+    },
+    "dither": {
+      "src": "bloom-04-dither.png",
+      "width": 216,
+      "height": 288,
+      "bytes": 7682
+    },
+    "photo": {
+      "src": "bloom-04.webp",
+      "width": 500,
+      "height": 667,
+      "bytes": 24820
+    }
+  },
+  {
+    "slug": "bloom-05",
+    "alt": "Celosia",
+    "palette": "lime",
+    "colors": [
+      "#12300a",
+      "#3f7a16",
+      "#a8ef25",
+      "#f2ffd0"
+    ],
+    "mode": "dizzy",
+    "width": 500,
+    "height": 376,
+    "grid": {
+      "cols": 44,
+      "rows": 33
+    },
+    "dither": {
+      "src": "bloom-05-dither.png",
+      "width": 216,
+      "height": 162,
+      "bytes": 2511
+    },
+    "photo": {
+      "src": "bloom-05.webp",
+      "width": 500,
+      "height": 376,
+      "bytes": 20056
+    }
+  },
+  {
+    "slug": "crowd-01",
+    "alt": "Protest march at night",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "atkinson",
+    "width": 500,
+    "height": 333,
+    "grid": {
+      "cols": 44,
+      "rows": 29
+    },
+    "dither": {
+      "src": "crowd-01-dither.png",
+      "width": 216,
+      "height": 144,
+      "bytes": 3503
+    },
+    "photo": {
+      "src": "crowd-01.webp",
+      "width": 500,
+      "height": 333,
+      "bytes": 20700
+    }
+  },
+  {
+    "slug": "crowd-02",
+    "alt": "Crowd with raised fists",
+    "palette": "mono",
+    "colors": [
+      "#000000",
+      "#3a3a3a",
+      "#a3a3a3",
+      "#ffffff"
+    ],
+    "mode": "ordered",
+    "width": 500,
+    "height": 333,
+    "grid": {
+      "cols": 44,
+      "rows": 29
+    },
+    "dither": {
+      "src": "crowd-02-dither.png",
+      "width": 216,
+      "height": 144,
+      "bytes": 4478
+    },
+    "photo": {
+      "src": "crowd-02.webp",
+      "width": 500,
+      "height": 333,
+      "bytes": 35756
+    }
+  },
+  {
+    "slug": "crowd-03",
+    "alt": "Speech in the crowd",
+    "palette": "ink",
+    "colors": [
+      "#0b0d09",
+      "#3f4634",
+      "#9aa48c",
+      "#f3f1e4"
+    ],
+    "mode": "floyd_steinberg",
+    "width": 500,
+    "height": 752,
+    "grid": {
+      "cols": 44,
+      "rows": 66
+    },
+    "dither": {
+      "src": "crowd-03-dither.png",
+      "width": 216,
+      "height": 325,
+      "bytes": 10763
+    },
+    "photo": {
+      "src": "crowd-03.webp",
+      "width": 500,
+      "height": 752,
+      "bytes": 60448
+    }
+  }
+]

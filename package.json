@@ -4,17 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dither:build": "node tools/build-dither.mjs",
-    "build": "npm run dither:build",
+    "plates:build": "node tools/build-plates.mjs",
+    "build": "npm run plates:build",
     "dev": "npm run build && node server.mjs",
     "start": "node server.mjs",
-    "check": "node --check server.mjs && node --check app.js && node --check tools/build-dither.mjs && npm run dither:build"
+    "check": "node --check server.mjs && node --check app.js && node --check tools/build-plates.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "@opendisplay/epaper-dithering": "^7.1.0",
-    "esbuild": "^0.28.2"
+    "sharp": "^0.35.6"
   }
 }
